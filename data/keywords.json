@@ -1,0 +1,16 @@
+[
+  { "id": 1, "keyword": "suspend", "risk_score": 30, "category": "urgency" },
+  { "id": 2, "keyword": "verify", "risk_score": 25, "category": "action" },
+  { "id": 3, "keyword": "bank", "risk_score": 20, "category": "financial" },
+  { "id": 4, "keyword": "urgent", "risk_score": 30, "category": "urgency" },
+  { "id": 5, "keyword": "password", "risk_score": 35, "category": "credential" },
+  { "id": 6, "keyword": "login", "risk_score": 25, "category": "credential" },
+  { "id": 7, "keyword": "free", "risk_score": 15, "category": "scam" },
+  { "id": 8, "keyword": "winner", "risk_score": 30, "category": "scam" },
+  { "id": 9, "keyword": "lottery", "risk_score": 30, "category": "scam" },
+  { "id": 10, "keyword": "click here", "risk_score": 25, "category": "action" },
+  { "id": 11, "keyword": "security alert", "risk_score": 35, "category": "urgency" },
+  { "id": 12, "keyword": "update billing", "risk_score": 30, "category": "financial" },
+  { "id": 13, "keyword": "account locked", "risk_score": 35, "category": "urgency" },
+  { "id": 14, "keyword": "gift card", "risk_score": 25, "category": "scam" }
+]

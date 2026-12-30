@@ -1,0 +1,9 @@
+{
+  "platformName": "AI Phishing Detection Platform",
+  "mediumRiskThreshold": 25,
+  "highRiskThreshold": 50,
+  "enableUrlScanner": true,
+  "enableEmailAnalyzer": true,
+  "enableMessageAnalyzer": true,
+  "updated_at": "2026-12-30T10:19:53.933Z"
+}

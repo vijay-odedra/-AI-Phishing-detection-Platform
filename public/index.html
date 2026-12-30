@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Phishing Detection Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #f4f5fb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f7f6fc;
+      --border-soft: #eae8f5;
+      --text-main: #151226;
+      --text-muted: #6b6880;
+      --purple: #6d28d9;
+      --purple-light: #7c3aed;
+      --purple-grad: linear-gradient(135deg, #6d28d9 0%, #8b3dff 100%);
+      --shadow-card: 0 2px 14px rgba(55, 36, 114, 0.045);
+      --shadow-purple: 0 8px 20px rgba(109, 40, 217, 0.25);
+    }
+
+    html.dark {
+      --bg-page: #000000;
+      --bg-surface: #0a0a0a;
+      --bg-subtle: #141414;
+      --border-soft: #1f1f1f;
+      --text-main: #ffffff;
+      --text-muted: #a1a1a1;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .surface {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+    }
+    .subtle-bg { background: var(--bg-subtle); }
+    .text-main { color: var(--text-main); }
+    .text-muted { color: var(--text-muted); }
+    .border-soft { border-color: var(--border-soft); }
+
+    .btn-purple {
+      background: var(--purple-grad);
+      color: #fff;
+      box-shadow: var(--shadow-purple);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-purple:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(109, 40, 217, 0.34);
+    }
+    .btn-purple:active { transform: translateY(0); }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      transition: all 0.15s ease;
+    }
+    .btn-outline:hover {
+      border-color: #c4b5fd;
+      background: var(--bg-subtle);
+      color: var(--purple);
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-main);
+      transition: all 0.15s ease;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+    }
+    .sidebar-item:hover {
+      background: var(--bg-subtle);
+      color: var(--purple);
+    }
+    .sidebar-item.active {
+      background: var(--purple-grad);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(109, 40, 217, 0.28);
+      font-weight: 600;
+    }
+    .sidebar-item.active svg { color: #fff; stroke: #fff; }
+    .sidebar-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    /* KPI Pastel Cards matching reference screenshot */
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      padding: 16px 16px 14px 16px;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(55, 36, 114, 0.08);
+    }
+    .kpi-purple { background: linear-gradient(135deg, #ffffff 42%, #f1ebff 100%); }
+    .kpi-green  { background: linear-gradient(135deg, #ffffff 42%, #e9fbf0 100%); }
+    .kpi-amber  { background: linear-gradient(135deg, #ffffff 42%, #fff6e5 100%); }
+    .kpi-red    { background: linear-gradient(135deg, #ffffff 42%, #ffecef 100%); }
+
+    html.dark .kpi-purple { background: linear-gradient(135deg, #0a0a0a 42%, #1a103d 100%); }
+    html.dark .kpi-green  { background: linear-gradient(135deg, #0a0a0a 42%, #082119 100%); }
+    html.dark .kpi-amber  { background: linear-gradient(135deg, #0a0a0a 42%, #261e0d 100%); }
+    html.dark .kpi-red    { background: linear-gradient(135deg, #0a0a0a 42%, #2d131a 100%); }
+
+    /* Login illustration gradient background */
+    .auth-hero-bg {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(167, 139, 250, 0.32) 0%, transparent 45%),
+        radial-gradient(circle at 88% 92%, rgba(139, 92, 246, 0.28) 0%, transparent 48%),
+        linear-gradient(155deg, #f5f2ff 0%, #ffffff 55%, #efeaff 100%);
+    }
+    html.dark .auth-hero-bg {
+      background:
+        radial-gradient(circle at 15% 12%, rgba(109, 40, 217, 0.25) 0%, transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(91, 33, 182, 0.2) 0%, transparent 45%),
+        linear-gradient(155deg, #000000 0%, #050505 55%, #0a0a0a 100%);
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d6d2ea; border-radius: 99px; }
+    html.dark ::-webkit-scrollbar-thumb { background: #33355c; }
+
+    /* Soft pill badges */
+    .pill-safe { background: #dcfce7; color: #15803d; }
+    .pill-medium { background: #fef3c7; color: #b45309; }
+    .pill-high { background: #fee2e2; color: #b91c1c; }
+    html.dark .pill-safe { background: rgba(22, 163, 74, 0.2); color: #4ade80; }
+    html.dark .pill-medium { background: rgba(245, 158, 11, 0.22); color: #fbbf24; }
+    html.dark .pill-high { background: rgba(239, 68, 68, 0.22); color: #f87171; }
+
+    .fade-in { animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media print {
+      #app-sidebar, #app-topbar, .no-print { display: none !important; }
+      #app-main { padding: 0 !important; margin: 0 !important; }
+      body { background: #fff !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm"></div>
+
+  <!-- =========================================================
+       AUTH VIEWS (/login, /register, /forgot-password)
+       ========================================================= -->
+  <div id="auth-shell" class="hidden min-h-screen flex items-stretch justify-center">
+    <!-- Left Illustration Panel -->
+    <div class="hidden lg:flex lg:w-[50%] auth-hero-bg flex-col items-center justify-center p-10 xl:p-14 relative overflow-hidden">
+      <!-- Soft decorative corner blob -->
+      <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-purple-300/30 blur-2xl pointer-events-none"></div>
+      <div class="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-violet-200/40 blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-md w-full text-center">
+        <!-- Custom Laptop + Shield-Hook Illustration matching reference -->
+        <div class="mx-auto mb-6 w-full max-w-[390px]">
+          <svg viewBox="0 0 420 270" class="w-full h-auto drop-shadow-sm" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Soft background glow -->
+            <ellipse cx="210" cy="222" rx="150" ry="22" fill="#7c3aed" fill-opacity="0.12"/>
+            <!-- Globe badge top-right -->
+            <g transform="translate(310, 26)">
+              <rect width="58" height="58" rx="14" fill="#ffffff" stroke="#e9e5f8" stroke-width="2"/>
+              <circle cx="29" cy="29" r="16" stroke="#7c3aed" stroke-width="2.4"/>
+              <ellipse cx="29" cy="29" rx="7.5" ry="16" stroke="#7c3aed" stroke-width="2"/>
+              <line x1="13" y1="29" x2="45" y2="29" stroke="#7c3aed" stroke-width="2"/>
+              <path d="M16 20 Q29 24 42 20" stroke="#7c3aed" stroke-width="1.8"/>
+              <path d="M16 38 Q29 34 42 38" stroke="#7c3aed" stroke-width="1.8"/>
+            </g>
+            <!-- Email alert badge top-left -->
+            <g transform="translate(96, 12)">
+              <rect width="68" height="56" rx="12" transform="rotate(-8 34 28)" fill="#ffffff" stroke="#e9e5f8" stroke-width="2"/>
+              <g transform="rotate(-8 34 28)">
+                <rect x="13" y="15" width="42" height="28" rx="5" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.2"/>
+                <path d="M15 18 L34 32 L53 18" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <circle cx="62" cy="14" r="12" fill="#ef4444"/>
+              <text x="62" y="19" text-anchor="middle" fill="white" font-size="14" font-weight="800">!</text>
+            </g>
+            <!-- Laptop body -->
+            <rect x="92" y="76" width="236" height="142" rx="14" fill="#312066"/>
+            <rect x="102" y="86" width="216" height="122" rx="8" fill="url(#laptopScreen)"/>
+            <!-- Laptop base -->
+            <path d="M58 218 H362 C362 228 352 232 340 232 H80 C68 232 58 228 58 218 Z" fill="#dcd8ef"/>
+            <rect x="176" y="218" width="68" height="6" rx="3" fill="#b8b1da"/>
+            <!-- Shield on laptop screen -->
+            <path d="M210 99 L246 112 V141 C246 163 230 179 210 186 C190 179 174 163 174 141 V112 L210 99 Z" fill="#ffffff" fill-opacity="0.16" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M210 107 L239 117 V140 C239 158 226 171 210 177 C194 171 181 158 181 140 V117 L210 107 Z" fill="#6d28d9"/>
+            <!-- Phishing Hook inside shield -->
+            <path d="M212 121 V144 C212 151 206 156 200 154 C195 152 194 147 197 143" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
+            <circle cx="212" cy="119" r="3" fill="#ffffff"/>
+            <path d="M196 142 L201 143 L198 148" fill="#ffffff"/>
+            <!-- HTTPS search bar pill overlapping bottom of laptop -->
+            <g transform="translate(128, 174)">
+              <rect width="164" height="38" rx="19" fill="#ffffff" stroke="#ede9fe" stroke-width="2"/>
+              <circle cx="21" cy="19" r="11" fill="#ede9fe"/>
+              <path d="M20 14 V20 H25" stroke="#6d28d9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="21" cy="19" r="6" stroke="#6d28d9" stroke-width="1.6"/>
+              <text x="41" y="24" fill="#1e1b4b" font-size="15" font-weight="600" font-family="Inter, sans-serif">https://</text>
+              <circle cx="143" cy="19" r="11" fill="#22c55e"/>
+              <path d="M138 19 L142 23 L149 15" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <!-- Message warning card left -->
+            <g transform="translate(22, 108)">
+              <rect width="74" height="62" rx="14" transform="rotate(-7 37 31)" fill="#ffffff" stroke="#e9e5f8" stroke-width="2"/>
+              <g transform="rotate(-7 37 31)">
+                <path d="M18 19 H56 C59 19 61 21 61 24 V40 C61 43 59 45 56 45 H29 L21 52 V45 H18 C15 45 13 43 13 40 V24 C13 21 15 19 18 19 Z" fill="#7c3aed"/>
+                <rect x="21" y="27" width="30" height="3" rx="1.5" fill="#fff"/>
+                <rect x="21" y="33" width="22" height="3" rx="1.5" fill="#fff" fill-opacity="0.85"/>
+                <rect x="21" y="39" width="14" height="2.5" rx="1.25" fill="#fff" fill-opacity="0.7"/>
+              </g>
+              <circle cx="67" cy="14" r="11" fill="#ef4444"/>
+              <text x="67" y="19" text-anchor="middle" fill="white" font-size="13" font-weight="800">!</text>
+            </g>
+            <!-- Red warning card right -->
+            <g transform="translate(292, 114)">
+              <rect width="98" height="72" rx="14" fill="#ffffff" stroke="#e9e5f8" stroke-width="2"/>
+              <rect x="10" y="10" width="78" height="52" rx="9" fill="#fb4b6a"/>
+              <path d="M49 20 L68 52 H30 L49 20 Z" fill="#ffffff"/>
+              <rect x="47" y="31" width="4" height="10" rx="2" fill="#fb4b6a"/>
+              <circle cx="49" cy="46" r="2.2" fill="#fb4b6a"/>
+            </g>
+            <defs>
+              <linearGradient id="laptopScreen" x1="102" y1="86" x2="318" y2="208" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#8b5cf6"/>
+                <stop offset="1" stop-color="#5b21b6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <h1 class="text-3xl font-extrabold tracking-tight text-main leading-tight">
+          AI Phishing Detection<br />Platform
+        </h1>
+        <p class="mt-3 text-sm text-muted max-w-sm mx-auto leading-relaxed">
+          Detect suspicious URLs, emails, and messages instantly with intelligent threat analysis.
+        </p>
+
+        <div class="mt-8 grid grid-cols-3 gap-4 text-center">
+          <div class="flex flex-col items-center">
+            <div class="w-10 h-10 rounded-xl bg-purple-100/90 dark:bg-purple-900/40 flex items-center justify-center text-[#6d28d9] mb-2">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+            </div>
+            <p class="text-xs font-bold text-main">Scan &amp; Detect</p>
+            <p class="text-[11px] text-muted mt-0.5 leading-snug">Find phishing threats in seconds.</p>
+          </div>
+          <div class="flex flex-col items-center">
+            <div class="w-10 h-10 rounded-xl bg-purple-100/90 dark:bg-purple-900/40 flex items-center justify-center text-[#6d28d9] mb-2">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            </div>
+            <p class="text-xs font-bold text-main">Risk Analysis</p>
+            <p class="text-[11px] text-muted mt-0.5 leading-snug">Get detailed risk scores and reports.</p>
+          </div>
+          <div class="flex flex-col items-center">
+            <div class="w-10 h-10 rounded-xl bg-purple-100/90 dark:bg-purple-900/40 flex items-center justify-center text-[#6d28d9] mb-2">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+            </div>
+            <p class="text-xs font-bold text-main">Scan History</p>
+            <p class="text-[11px] text-muted mt-0.5 leading-snug">Track and manage your past scans.</p>
+          </div>
+        </div>
+
+        <div class="mt-7 flex items-center justify-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#6d28d9]"></span>
+          <span class="w-2 h-2 rounded-full bg-purple-300/70"></span>
+          <span class="w-2 h-2 rounded-full bg-purple-300/70"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Form Panel -->
+    <div class="w-full lg:w-[50%] flex items-center justify-center p-6 sm:p-10 bg-[var(--bg-surface)]">
+      <div class="w-full max-w-[420px] fade-in">
+        <!-- Brand Header -->
+        <div class="text-center mb-7">
+          <div class="mx-auto w-14 h-14 flex items-center justify-center mb-2">
+            <svg viewBox="0 0 48 48" class="w-14 h-14" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 4L40 10V23C40 33.5 33.2 41.2 24 44.5C14.8 41.2 8 33.5 8 23V10L24 4Z" stroke="#6d28d9" stroke-width="3.6" fill="#f5f3ff" stroke-linejoin="round"/>
+              <path d="M25.5 14V26.5C25.5 30 22.8 32.5 19.6 31.5C17 30.7 16.2 28 17.8 25.8" stroke="#6d28d9" stroke-width="3.4" stroke-linecap="round"/>
+              <circle cx="25.5" cy="13.5" r="2.3" fill="#6d28d9"/>
+              <path d="M17.2 25.2L20.5 25.8L18.4 28.4" fill="#6d28d9"/>
+            </svg>
+          </div>
+          <p class="font-extrabold text-[17px] leading-tight text-main">AI Phishing Detection<br/>Platform</p>
+        </div>
+
+        <div class="text-center mb-6">
+          <h2 id="auth-heading" class="text-2xl sm:text-[26px] font-extrabold text-main">Welcome Back</h2>
+          <p id="auth-subheading" class="text-sm text-muted mt-1">Login to your account to continue</p>
+        </div>
+
+        <!-- Auth Error / Success Alert -->
+        <div id="auth-alert" class="hidden mb-4 px-3.5 py-2.5 rounded-xl text-xs font-medium"></div>
+
+        <!-- Login Form -->
+        <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="flex items-center gap-1.5 text-xs font-bold text-main mb-1.5">
+              <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+              Email Address
+            </label>
+            <div class="relative">
+              <svg viewBox="0 0 24 24" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+              <input id="login-email" type="email" required placeholder="Enter your email"
+                class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-soft bg-[var(--bg-surface)] text-main focus:outline-none focus:border-[#7c3aed] focus:ring-2 focus:ring-purple-500/15 transition" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="flex items-center gap-1.5 text-xs font-bold text-main">
+                <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Password
+              </label>
+              <button type="button" onclick="navigate('/forgot-password')" class="text-xs font-semibold text-[#6d28d9] hover:underline">Forgot Password?</button>
+            </div>
+            <div class="relative">
+              <svg viewBox="0 0 24 24" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input id="login-password" type="password" required placeholder="Enter your password"
+                class="w-full pl-10 pr-10 py-2.5 text-sm rounded-xl border border-soft bg-[var(--bg-surface)] text-main focus:outline-none focus:border-[#7c3aed] focus:ring-2 focus:ring-purple-500/15 transition" />
+              <button type="button" onclick="togglePassword('login-password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-main" aria-label="Toggle password">
+                <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="login-btn" class="w-full btn-purple py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            <span>Login</span>
+          </button>
+
+
+          <p class="text-center text-xs text-muted pt-2">
+            Don't have an account?
+            <button type="button" onclick="navigate('/register')" class="text-[#6d28d9] font-bold hover:underline ml-1 cursor-pointer">Register Now</button>
+          </p>
+
+          <!-- Compact Demo Quick-Fill Box -->
+          <div class="mt-4 p-3 rounded-xl subtle-bg border border-soft text-[11.5px]">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-semibold text-muted uppercase tracking-wide text-[10px]">Quick Demo Fill</span>
+              <span class="text-[10px] text-muted">Role-separated</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="fillDemo('user@phishguard.com','user123')" class="px-2.5 py-1.5 rounded-lg border border-soft bg-[var(--bg-surface)] hover:border-purple-400 text-left transition cursor-pointer">
+                <div class="font-bold text-main flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>USER</div>
+                <div class="text-[10px] text-muted truncate">user@phishguard.com</div>
+              </button>
+              <button type="button" onclick="fillDemo('admin@phishguard.com','admin123')" class="px-2.5 py-1.5 rounded-lg border border-soft bg-[var(--bg-surface)] hover:border-purple-400 text-left transition cursor-pointer">
+                <div class="font-bold text-main flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#6d28d9]"></span>ADMIN</div>
+                <div class="text-[10px] text-muted truncate">admin@phishguard.com</div>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Register Form (Strictly creates USER role) -->
+        <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-main mb-1.5">Full Name</label>
+            <input id="reg-name" type="text" required placeholder="Enter your full name"
+              class="w-full px-4 py-2.5 text-sm rounded-xl border border-soft bg-[var(--bg-surface)] text-main focus:outline-none focus:border-[#7c3aed] focus:ring-2 focus:ring-purple-500/15" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-main mb-1.5">Email Address</label>
+            <input id="reg-email" type="email" required placeholder="you@example.com"
+              class="w-full px-4 py-2.5 text-sm rounded-xl border border-soft bg-[var(--bg-surface)] text-main focus:outline-none focus:border-[#7c3aed] focus:ring-2 focus:ring-purple-500/15" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-main mb-1.5">Password</label>
+            <input id="reg-password" type="password" required minlength="6" placeholder="Minimum 6 characters"
+              class="w-full px-4 py-2.5 text-sm rounded-xl border border-soft bg-[var(--bg-surface)] text-main focus:outline-none focus:border-[#7c3aed] focus:ring-2 focus:ring-purple-500/15" />
+          </div>
+          <p class="text-[11px] text-muted bg-purple-50 dark:bg-purple-950/40 border border-purple-200/60 dark:border-purple-800/50 rounded-lg px-3 py-2">
+            All new accounts are automatically created with standard <strong>USER</strong> access.
+          </p>
+          <button type="submit" class="w-full btn-purple py-2.5 rounded-xl text-sm font-semibold cursor-pointer">Create Account</button>
+          <p class="text-center text-xs text-muted pt-1">
+            Already have an account?
+            <button type="button" onclick="navigate('/login')" class="text-[#6d28d9] font-bold hover:underline ml-1 cursor-pointer">Sign In</button>
+          </p>
+        </form>
+
+        <!-- Forgot Password Form -->
+        <form id="form-forgot" onsubmit="handleForgot(event)" class="hidden space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-main mb-1.5">Registered Email Address</label>
+            <input id="forgot-email" type="email" required placeholder="Enter your email"
+              class="w-full px-4 py-2.5 text-sm rounded-xl border border-soft bg-[var(--bg-surface)] text-main focus:outline-none focus:border-[#7c3aed] focus:ring-2 focus:ring-purple-500/15" />
+          </div>
+          <button type="submit" class="w-full btn-purple py-2.5 rounded-xl text-sm font-semibold cursor-pointer">Send Reset Link</button>
+          <p class="text-center text-xs text-muted pt-1">
+            Remembered your password?
+            <button type="button" onclick="navigate('/login')" class="text-[#6d28d9] font-bold hover:underline ml-1 cursor-pointer">Back to Login</button>
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       AUTHENTICATED APPLICATION SHELL
+       ========================================================= -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+    <!-- Top Header Bar -->
+    <header id="app-topbar" class="surface sticky top-0 z-40 h-[66px] px-4 lg:px-6 flex items-center justify-between gap-4 border-x-0 border-t-0">
+      <!-- Left: Brand + Mobile Menu -->
+      <div class="flex items-center gap-3 min-w-[220px]">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg hover:bg-[var(--bg-subtle)] text-main" aria-label="Menu">
+          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div onclick="goHome()" class="flex items-center gap-2.5 cursor-pointer select-none">
+          <svg viewBox="0 0 40 40" class="w-9 h-9 flex-shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 3.5L33.5 8.5V19.5C33.5 28.2 27.8 34.4 20 37C12.2 34.4 6.5 28.2 6.5 19.5V8.5L20 3.5Z" stroke="#6d28d9" stroke-width="3" fill="#f5f3ff" stroke-linejoin="round"/>
+            <path d="M21.2 12V22.2C21.2 25 19 27 16.4 26.2C14.3 25.5 13.7 23.3 15 21.5" stroke="#6d28d9" stroke-width="2.9" stroke-linecap="round"/>
+            <circle cx="21.2" cy="11.5" r="1.9" fill="#6d28d9"/>
+            <path d="M14.6 21L17.3 21.5L15.6 23.6" fill="#6d28d9"/>
+          </svg>
+          <div class="leading-[1.15]">
+            <div class="font-extrabold text-[14.5px] text-main tracking-tight">AI Phishing Detection</div>
+            <div class="font-extrabold text-[14.5px] text-main tracking-tight">Platform</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Search Input -->
+      <div class="hidden md:flex flex-1 max-w-md mx-2">
+        <div class="relative w-full">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="global-search" type="text" placeholder="Search anything..."
+            onfocus="openCommandPalette()" readonly
+            class="w-full pl-10 pr-16 py-2 text-[13px] rounded-xl border border-soft bg-[var(--bg-subtle)] text-main placeholder:text-muted cursor-pointer focus:outline-none focus:border-[#7c3aed]" />
+          <span class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 text-[11px] font-semibold text-muted bg-[var(--bg-surface)] border border-soft rounded-md">Ctrl + K</span>
+        </div>
+      </div>
+
+      <!-- Right: Bell, Theme Toggle, Profile -->
+      <div class="flex items-center gap-3">
+        <button onclick="showNotifications()" class="relative p-2 rounded-xl hover:bg-[var(--bg-subtle)] text-main transition cursor-pointer" title="Alerts">
+          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="notif-dot" class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-[var(--bg-surface)]"></span>
+        </button>
+
+        <!-- Light / Dark Pill Toggle -->
+        <div class="flex items-center p-1 rounded-full border border-soft bg-[var(--bg-subtle)]">
+          <button id="theme-light-btn" onclick="setTheme('light')" class="w-7 h-7 rounded-full flex items-center justify-center transition cursor-pointer" title="Light mode">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 text-amber-500" fill="currentColor"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <button id="theme-dark-btn" onclick="setTheme('dark')" class="w-7 h-7 rounded-full flex items-center justify-center transition cursor-pointer" title="Dark mode">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+
+        <!-- User Profile Dropdown Trigger -->
+        <div class="relative">
+          <button onclick="toggleProfileMenu()" class="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-full hover:bg-[var(--bg-subtle)] transition cursor-pointer">
+            <div id="topbar-avatar" class="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-xs flex-shrink-0" style="background: var(--purple-grad);">DU</div>
+            <div class="hidden sm:block text-left leading-tight">
+              <div id="topbar-name" class="text-[13px] font-bold text-main">Demo User</div>
+              <div id="topbar-role" class="text-[11px] font-medium text-muted">User</div>
+            </div>
+            <svg viewBox="0 0 24 24" class="w-4 h-4 text-muted hidden sm:block" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <!-- Dropdown Menu -->
+          <div id="profile-menu" class="hidden absolute right-0 mt-2 w-52 surface rounded-2xl p-2 z-50 fade-in">
+            <div class="px-3 py-2 border-b border-soft mb-1">
+              <p id="menu-email" class="text-xs font-semibold text-main truncate">user@phishguard.com</p>
+              <span id="menu-role-pill" class="inline-block mt-1 px-2 py-0.5 text-[10px] font-bold rounded-full bg-purple-100 text-[#6d28d9]">USER</span>
+            </div>
+            <button id="menu-profile-btn" onclick="toggleProfileMenu(); navigate(currentUser.role==='ADMIN'?'/admin/settings':'/user/profile')" class="w-full text-left px-3 py-2 text-xs font-medium rounded-xl hover:bg-[var(--bg-subtle)] text-main flex items-center gap-2 cursor-pointer">
+              <svg viewBox="0 0 24 24" class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Account Settings
+            </button>
+            <button onclick="logout()" class="w-full text-left px-3 py-2 text-xs font-semibold rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 flex items-center gap-2 cursor-pointer">
+              <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Logout
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Body Layout: Sidebar + Main -->
+    <div class="flex flex-1 relative">
+      <!-- Mobile backdrop -->
+      <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="hidden fixed inset-0 bg-black/40 z-30 lg:hidden"></div>
+
+      <!-- Left Sidebar -->
+      <aside id="app-sidebar" class="fixed lg:sticky top-[66px] left-0 z-30 h-[calc(100vh-66px)] w-[238px] surface border-y-0 border-l-0 p-4 flex flex-col justify-between overflow-y-auto transition-transform duration-200 -translate-x-full lg:translate-x-0 flex-shrink-0">
+        <div>
+          <nav id="sidebar-nav" class="space-y-1"></nav>
+          <div class="my-4 border-t border-soft"></div>
+          <nav id="sidebar-secondary" class="space-y-1"></nav>
+        </div>
+
+        <!-- Bottom Promo Card matching reference screenshot -->
+        <!-- Sidebar Promotional Card (Removed) -->
+      </aside>
+
+      <!-- Main View Content -->
+      <main id="app-main" class="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto overflow-x-hidden">
+        <div id="page-content" class="fade-in"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SCAN DETAIL MODAL
+       ========================================================= -->
+  <div id="scan-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4" onclick="if(event.target===this) closeScanModal()">
+    <div class="surface rounded-2xl max-w-lg w-full p-6 fade-in">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <span id="modal-type-badge" class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-purple-100 text-[#6d28d9]">URL SCAN</span>
+          <h3 class="text-lg font-extrabold text-main mt-2">Threat Analysis Report</h3>
+        </div>
+        <button onclick="closeScanModal()" class="p-1.5 rounded-lg hover:bg-[var(--bg-subtle)] text-muted cursor-pointer">
+          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div class="p-3.5 rounded-xl subtle-bg border border-soft">
+          <p class="text-[11px] font-semibold uppercase text-muted mb-1">Scanned Input</p>
+          <p id="modal-target" class="font-mono text-xs text-main break-all"></p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl subtle-bg border border-soft">
+            <p class="text-[11px] font-semibold uppercase text-muted mb-1">Risk Score</p>
+            <p id="modal-score" class="text-xl font-extrabold"></p>
+          </div>
+          <div class="p-3.5 rounded-xl subtle-bg border border-soft">
+            <p class="text-[11px] font-semibold uppercase text-muted mb-1">Result</p>
+            <span id="modal-result-pill" class="inline-block px-2.5 py-1 rounded-full text-xs font-bold"></span>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl subtle-bg border border-soft">
+          <p class="text-[11px] font-semibold uppercase text-muted mb-1">Status &amp; Recommendation</p>
+          <p id="modal-status" class="font-bold text-main text-xs"></p>
+          <p id="modal-rec" class="text-xs text-muted mt-1"></p>
+        </div>
+        <div class="p-3.5 rounded-xl subtle-bg border border-soft">
+          <p class="text-[11px] font-semibold uppercase text-muted mb-1.5">Detection Findings</p>
+          <ul id="modal-findings" class="space-y-1.5 text-xs text-main"></ul>
+        </div>
+        <p id="modal-date" class="text-[11px] text-muted text-right"></p>
+      </div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="window.print()" class="btn-outline px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Print Report</button>
+        <button onclick="closeScanModal()" class="btn-purple px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       COMMAND PALETTE (Ctrl + K)
+       ========================================================= -->
+  <div id="cmd-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-start justify-center pt-24 p-4" onclick="if(event.target===this) closeCommandPalette()">
+    <div class="surface rounded-2xl max-w-md w-full overflow-hidden fade-in">
+      <div class="p-3 border-b border-soft flex items-center gap-2">
+        <svg viewBox="0 0 24 24" class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="cmd-input" type="text" placeholder="Jump to page or action..." oninput="renderCommandItems(this.value)"
+          class="w-full text-sm bg-transparent text-main focus:outline-none" />
+        <button onclick="closeCommandPalette()" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] text-muted border border-soft">ESC</button>
+      </div>
+      <div id="cmd-list" class="max-h-72 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION SCRIPT
+       ========================================================= -->
+  <script>
+    const API_URL = '/api';
+    let authToken = localStorage.getItem('phishguard_token') || '';
+    let currentUser = null;
+    let currentRoute = '/login';
+    let selectedDays = '30';
+    let lastScansCache = [];
+    let lastStatsCache = null;
+    let charts = { activity: null, threat: null, types: null, adminRisk: null };
+
+    // ---------- Theme Management ----------
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const lightBtn = document.getElementById('theme-light-btn');
+      const darkBtn = document.getElementById('theme-dark-btn');
+      if (lightBtn && darkBtn) {
+        lightBtn.className = `w-7 h-7 rounded-full flex items-center justify-center transition cursor-pointer ${!isDark ? 'bg-white shadow-sm' : 'opacity-60 hover:opacity-100'}`;
+        darkBtn.className = `w-7 h-7 rounded-full flex items-center justify-center transition cursor-pointer ${isDark ? 'bg-[#1f1f1f] shadow-sm' : 'opacity-60 hover:opacity-100'}`;
+      }
+      /* Sidebar promo card theme management removed */
+    }
+    function setTheme(theme) {
+      localStorage.setItem('phishguard_theme', theme);
+      applyTheme(theme);
+      if (currentUser && (currentRoute === '/user/dashboard' || currentRoute === '/admin/dashboard' || currentRoute === '/admin/analytics')) {
+        renderCharts(lastStatsCache);
+      }
+    }
+    applyTheme(localStorage.getItem('phishguard_theme') || 'light');
+
+    // ---------- Icons ----------
+    const ICONS = {
+      dashboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+      url: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+      email: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>',
+      message: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>',
+      history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+      reports: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
+      profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+      shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+      help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+      users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      logs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+      keywords: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>',
+      analytics: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>',
+      settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+      eye: '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
+      bolt: '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="#fbbf24"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8z"/></svg>',
+      layers: '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+      alert: '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+      bug: '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="M12 6V2M4 13h4M16 13h4M5 8l3 2M19 8l-3 2M5 18l3-2M19 18l-3-2"/></svg>',
+      calendar: '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
+    };
+
+    const USER_NAV = [
+      { path: '/user/dashboard', label: 'Dashboard', icon: 'dashboard' },
+      { path: '/user/url-scanner', label: 'URL Scanner', icon: 'url' },
+      { path: '/user/email-analyzer', label: 'Email Analyzer', icon: 'email' },
+      { path: '/user/message-analyzer', label: 'Message Analyzer', icon: 'message' },
+      { path: '/user/history', label: 'Scan History', icon: 'history' },
+      { path: '/user/reports', label: 'Reports', icon: 'reports' },
+      { path: '/user/profile', label: 'Profile', icon: 'profile' }
+    ];
+    const USER_SECONDARY_NAV = [
+      { path: '/user/awareness', label: 'Security Awareness', icon: 'shield' },
+      { path: '/user/help', label: 'Help & Support', icon: 'help' }
+    ];
+    const ADMIN_NAV = [
+      { path: '/admin/dashboard', label: 'Dashboard', icon: 'dashboard' },
+      { path: '/admin/users', label: 'Users', icon: 'users' },
+      { path: '/admin/detection-logs', label: 'Detection Logs', icon: 'logs' },
+      { path: '/admin/keywords', label: 'Keywords', icon: 'keywords' },
+      { path: '/admin/reports', label: 'Reports', icon: 'reports' },
+      { path: '/admin/analytics', label: 'Analytics', icon: 'analytics' },
+      { path: '/admin/settings', label: 'Settings', icon: 'settings' }
+    ];
+    const ADMIN_SECONDARY_NAV = [
+      { path: '/admin/help', label: 'Security Docs', icon: 'help' }
+    ];
+
+    // ---------- Helpers ----------
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function initials(name) {
+      return String(name || 'U').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'U';
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '—';
+      return d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) + ' ' +
+             d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-[#6d28d9] text-white'
+      };
+      el.className = `px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 fade-in ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    async function apiFetch(path, opts = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+      if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+      const res = await fetch(API_URL + path, { ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401 && !path.startsWith('/auth/login')) {
+        clearSession();
+        navigate('/login', true);
+        throw new Error(data.error || 'Session expired');
+      }
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      return data;
+    }
+
+    function clearSession() {
+      authToken = '';
+      currentUser = null;
+      lastScansCache = [];
+      lastStatsCache = null;
+      localStorage.removeItem('phishguard_token');
+      localStorage.removeItem('phishguard_user');
+      destroyCharts();
+    }
+
+    function destroyCharts() {
+      Object.keys(charts).forEach(k => {
+        if (charts[k]) { charts[k].destroy(); charts[k] = null; }
+      });
+    }
+
+    function riskPill(level) {
+      const l = String(level || 'LOW').toUpperCase();
+      if (l === 'HIGH') return '<span class="pill-high px-3 py-1 rounded-full text-[11.5px] font-bold whitespace-nowrap">High Risk</span>';
+      if (l === 'MEDIUM') return '<span class="pill-medium px-3 py-1 rounded-full text-[11.5px] font-bold whitespace-nowrap">Medium Risk</span>';
+      return '<span class="pill-safe px-3 py-1 rounded-full text-[11.5px] font-bold whitespace-nowrap">Safe</span>';
+    }
+
+    function riskScoreColor(score) {
+      const n = Number(score) || 0;
+      if (n >= 50) return 'text-rose-600 dark:text-rose-400';
+      if (n >= 25) return 'text-amber-600 dark:text-amber-400';
+      return 'text-emerald-600 dark:text-emerald-400';
+    }
+
+    function typeBadge(type) {
+      const t = String(type || 'url').toLowerCase();
+      if (t === 'email') return `<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-main"><span class="text-blue-600 w-4 h-4 flex items-center">${ICONS.email}</span>Email</span>`;
+      if (t === 'message') return `<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-main"><span class="text-emerald-500 w-4 h-4 flex items-center">${ICONS.message}</span>Message</span>`;
+      return `<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-main"><span class="text-[#6d28d9] w-4 h-4 flex items-center">${ICONS.url}</span>URL</span>`;
+    }
+
+    function sparklineSvg(stroke, fillId, dLine, dArea) {
+      return `
+        <svg viewBox="0 0 120 36" class="w-[104px] h-[34px] flex-shrink-0" fill="none">
+          <defs>
+            <linearGradient id="${fillId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${stroke}" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="${stroke}" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <path d="${dArea}" fill="url(#${fillId})"/>
+          <path d="${dLine}" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      `;
+    }
+
+    // ---------- Auth Actions ----------
+    function togglePassword(id) {
+      const el = document.getElementById(id);
+      if (el) el.type = el.type === 'password' ? 'text' : 'password';
+    }
+    function fillDemo(email, password) {
+      document.getElementById('login-email').value = email;
+      document.getElementById('login-password').value = password;
+    }
+    function setAuthAlert(msg, type = 'error') {
+      const el = document.getElementById('auth-alert');
+      if (!msg) { el.classList.add('hidden'); return; }
+      el.className = `mb-4 px-3.5 py-2.5 rounded-xl text-xs font-medium ${type === 'success' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      setAuthAlert('');
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const btn = document.getElementById('login-btn');
+      btn.disabled = true;
+      try {
+        const data = await apiFetch('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password })
+        });
+        clearSession();
+        authToken = data.token;
+        // Fetch authoritative user record from backend
+        localStorage.setItem('phishguard_token', authToken);
+        const me = await apiFetch('/auth/me');
+        currentUser = me;
+        localStorage.setItem('phishguard_user', JSON.stringify(me));
+        showToast(`Welcome back, ${me.name}!`, 'success');
+        navigate(me.role === 'ADMIN' ? '/admin/dashboard' : '/user/dashboard', true);
+      } catch (err) {
+        setAuthAlert(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      setAuthAlert('');
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      try {
+        const data = await apiFetch('/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({ name, email, password })
+        });
+        clearSession();
+        authToken = data.token;
+        localStorage.setItem('phishguard_token', authToken);
+        const me = await apiFetch('/auth/me');
+        currentUser = me;
+        localStorage.setItem('phishguard_user', JSON.stringify(me));
+        showToast('Account created successfully!', 'success');
+        navigate('/user/dashboard', true);
+      } catch (err) {
+        setAuthAlert(err.message, 'error');
+      }
+    }
+
+    async function handleForgot(e) {
+      e.preventDefault();
+      const email = document.getElementById('forgot-email').value.trim();
+      try {
+        const data = await apiFetch('/auth/forgot-password', {
+          method: 'POST',
+          body: JSON.stringify({ email })
+        });
+        setAuthAlert(data.message, 'success');
+      } catch (err) {
+        setAuthAlert(err.message, 'error');
+      }
+    }
+
+    function logout() {
+      clearSession();
+      document.getElementById('profile-menu').classList.add('hidden');
+      showToast('Logged out safely.', 'info');
+      navigate('/login', true);
+    }
+
+    // ---------- Shell UI Helpers ----------
+    function toggleMobileSidebar() {
+      const sb = document.getElementById('app-sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      const closed = sb.classList.contains('-translate-x-full');
+      sb.classList.toggle('-translate-x-full', !closed);
+      bd.classList.toggle('hidden', !closed);
+    }
+    function closeMobileSidebar() {
+      document.getElementById('app-sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.add('hidden');
+    }
+    function toggleProfileMenu() {
+      document.getElementById('profile-menu').classList.toggle('hidden');
+    }
+    function goHome() {
+      if (!currentUser) return navigate('/login');
+      navigate(currentUser.role === 'ADMIN' ? '/admin/dashboard' : '/user/dashboard');
+    }
+    function showNotifications() {
+      const high = lastScansCache.filter(s => s.risk_level === 'HIGH').length;
+      showToast(high > 0 ? `${high} high-risk threat(s) detected in your scan logs.` : 'No critical threat alerts right now.', high > 0 ? 'error' : 'info');
+    }
+
+    function renderSidebar() {
+      const isAdmin = currentUser && currentUser.role === 'ADMIN';
+      const primary = isAdmin ? ADMIN_NAV : USER_NAV;
+      const secondary = isAdmin ? ADMIN_SECONDARY_NAV : USER_SECONDARY_NAV;
+      document.getElementById('sidebar-nav').innerHTML = primary.map(item => `
+        <button onclick="closeMobileSidebar(); navigate('${item.path}')" class="sidebar-item ${currentRoute === item.path ? 'active' : ''}">
+          ${ICONS[item.icon]}<span>${item.label}</span>
+        </button>
+      `).join('');
+      document.getElementById('sidebar-secondary').innerHTML = secondary.map(item => `
+        <button onclick="closeMobileSidebar(); navigate('${item.path}')" class="sidebar-item ${currentRoute === item.path ? 'active' : ''}">
+          ${ICONS[item.icon]}<span>${item.label}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('topbar-avatar').textContent = initials(currentUser.name);
+      document.getElementById('topbar-name').textContent = currentUser.name;
+      document.getElementById('topbar-role').textContent = isAdmin ? 'Admin' : 'User';
+      document.getElementById('menu-email').textContent = currentUser.email;
+      const pill = document.getElementById('menu-role-pill');
+      pill.textContent = isAdmin ? 'ADMIN' : 'USER';
+      pill.className = `inline-block mt-1 px-2 py-0.5 text-[10px] font-bold rounded-full ${isAdmin ? 'bg-purple-100 text-[#6d28d9]' : 'bg-emerald-100 text-emerald-700'}`;
+    }
+
+    // ---------- Router & Strict Role Guards ----------
+    function navigate(path, replace = false) {
+      let target = path || '/';
+      const publicPaths = ['/login', '/register', '/forgot-password'];
+
+      if (!currentUser) {
+        if (!publicPaths.includes(target)) target = '/login';
+      } else {
+        const isAdmin = currentUser.role === 'ADMIN';
+        if (target === '/' || publicPaths.includes(target)) {
+          target = isAdmin ? '/admin/dashboard' : '/user/dashboard';
+        } else if (isAdmin && target.startsWith('/user/')) {
+          target = '/admin/dashboard';
+        } else if (!isAdmin && target.startsWith('/admin/')) {
+          showToast('Access denied: Admin privileges required.', 'error');
+          target = '/user/dashboard';
+        }
+      }
+
+      currentRoute = target;
+      if (window.location.pathname !== target) {
+        if (replace) history.replaceState({}, '', target);
+        else history.pushState({}, '', target);
+      }
+
+      if (!currentUser) {
+        document.getElementById('auth-shell').classList.remove('hidden');
+        document.getElementById('app-shell').classList.add('hidden');
+        renderAuthView(target);
+      } else {
+        document.getElementById('auth-shell').classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+        renderSidebar();
+        renderPage(target);
+      }
+    }
+
+    function renderAuthView(path) {
+      setAuthAlert('');
+      const fLogin = document.getElementById('form-login');
+      const fReg = document.getElementById('form-register');
+      const fForgot = document.getElementById('form-forgot');
+      fLogin.classList.add('hidden');
+      fReg.classList.add('hidden');
+      fForgot.classList.add('hidden');
+      if (path === '/register') {
+        document.getElementById('auth-heading').textContent = 'Create Account';
+        document.getElementById('auth-subheading').textContent = 'Sign up to scan suspicious links, emails & messages';
+        fReg.classList.remove('hidden');
+      } else if (path === '/forgot-password') {
+        document.getElementById('auth-heading').textContent = 'Forgot Password?';
+        document.getElementById('auth-subheading').textContent = 'Enter your email to receive reset instructions';
+        fForgot.classList.remove('hidden');
+      } else {
+        document.getElementById('auth-heading').textContent = 'Welcome Back';
+        document.getElementById('auth-subheading').textContent = 'Login to your account to continue';
+        fLogin.classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('popstate', () => navigate(window.location.pathname, true));
+
+    // Close profile menu on outside click
+    document.addEventListener('click', (e) => {
+      const pm = document.getElementById('profile-menu');
+      if (pm && !pm.classList.contains('hidden') && !e.target.closest('#profile-menu') && !e.target.closest('button[onclick*="toggleProfileMenu"]')) {
+        pm.classList.add('hidden');
+      }
+    });
+
+    // Ctrl + K Command Palette
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (currentUser) openCommandPalette();
+      } else if (e.key === 'Escape') {
+        closeCommandPalette();
+        closeScanModal();
+      }
+    });
+    function openCommandPalette() {
+      document.getElementById('cmd-modal').classList.remove('hidden');
+      const input = document.getElementById('cmd-input');
+      input.value = '';
+      renderCommandItems('');
+      setTimeout(() => input.focus(), 50);
+    }
+    function closeCommandPalette() {
+      document.getElementById('cmd-modal').classList.add('hidden');
+    }
+    function renderCommandItems(query) {
+      const items = currentUser.role === 'ADMIN' ? [...ADMIN_NAV, ...ADMIN_SECONDARY_NAV] : [...USER_NAV, ...USER_SECONDARY_NAV];
+      const q = query.trim().toLowerCase();
+      const filtered = items.filter(i => i.label.toLowerCase().includes(q));
+      document.getElementById('cmd-list').innerHTML = filtered.length
+        ? filtered.map(i => `
+            <button onclick="closeCommandPalette(); navigate('${i.path}')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[var(--bg-subtle)] text-sm font-medium text-main cursor-pointer">
+              <span class="w-4 h-4 text-[#6d28d9]">${ICONS[i.icon]}</span><span>${i.label}</span>
+            </button>
+          `).join('')
+        : '<p class="text-xs text-muted text-center py-6">No matching pages</p>';
+    }
+
+    // ---------- Page Dispatcher ----------
+    async function renderPage(path) {
+      destroyCharts();
+      const container = document.getElementById('page-content');
+      container.innerHTML = `<div class="py-20 text-center text-sm text-muted">Loading...</div>`;
+
+      try {
+        switch (path) {
+          case '/user/dashboard': return await renderUserDashboard(container);
+          case '/user/url-scanner': return renderScannerPage(container, 'url');
+          case '/user/email-analyzer': return renderScannerPage(container, 'email');
+          case '/user/message-analyzer': return renderScannerPage(container, 'message');
+          case '/user/history': return await renderHistoryPage(container, false);
+          case '/user/reports': return await renderReportsPage(container, false);
+          case '/user/profile': return renderProfilePage(container);
+          case '/user/awareness': return renderAwarenessPage(container);
+          case '/user/help': return renderHelpPage(container);
+          case '/admin/dashboard': return await renderAdminDashboard(container);
+          case '/admin/users': return await renderAdminUsersPage(container);
+          case '/admin/detection-logs': return await renderHistoryPage(container, true);
+          case '/admin/keywords': return await renderAdminKeywordsPage(container);
+          case '/admin/reports': return await renderReportsPage(container, true);
+          case '/admin/analytics': return await renderAdminAnalyticsPage(container);
+          case '/admin/settings': return await renderAdminSettingsPage(container);
+          case '/admin/help': return renderHelpPage(container);
+          default:
+            return navigate(currentUser.role === 'ADMIN' ? '/admin/dashboard' : '/user/dashboard', true);
+        }
+      } catch (err) {
+        container.innerHTML = `<div class="surface rounded-2xl p-8 text-center"><p class="text-rose-600 font-bold text-sm">Failed to load page</p><p class="text-xs text-muted mt-1">${escapeHtml(err.message)}</p></div>`;
+      }
+    }
+
+    // ---------- USER DASHBOARD (Matches Reference Screenshot) ----------
+    async function renderUserDashboard(container) {
+      const [stats, scans] = await Promise.all([
+        apiFetch(`/stats?days=${encodeURIComponent(selectedDays)}`),
+        apiFetch('/scans')
+      ]);
+      lastStatsCache = stats;
+      lastScansCache = scans;
+      updateNotifDot(scans);
+
+      const total = stats.totalScans || 0;
+      const safe = stats.safeScans || 0;
+      const medium = stats.mediumRiskScans || 0;
+      const high = stats.highRiskScans || 0;
+      const pct = (n) => total ? ((n / total) * 100).toFixed(1) : '0.0';
+
+      const tb = stats.typeBreakdown || { url: 0, email: 0, message: 0 };
+      const urlPct = pct(tb.url), emailPct = pct(tb.email), msgPct = pct(tb.message);
+      const recent = scans.slice(0, 6);
+
+      container.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <!-- Title & Range Dropdown -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-2.5">
+              <div class="mt-0.5 text-[#6d28d9]">
+                <svg viewBox="0 0 24 24" class="w-7 h-7" fill="currentColor"><rect x="3" y="12" width="4" height="9" rx="1.5"/><rect x="10" y="7" width="4" height="14" rx="1.5"/><rect x="17" y="3" width="4" height="18" rx="1.5"/></svg>
+              </div>
+              <div>
+                <h1 class="text-[24px] font-extrabold text-main leading-tight tracking-tight">Dashboard</h1>
+                <p class="text-[12.5px] text-muted mt-0.5">Overview of your scanning activity and threat detection.</p>
+              </div>
+            </div>
+            <div class="relative inline-flex items-center surface rounded-xl px-3 py-2 gap-2">
+              <span class="text-muted">${ICONS.calendar}</span>
+              <select onchange="selectedDays=this.value; renderUserDashboard(document.getElementById('page-content'))"
+                class="text-[12.5px] font-semibold text-main bg-transparent focus:outline-none cursor-pointer pr-1">
+                <option value="30" ${selectedDays==='30'?'selected':''}>Last 30 Days</option>
+                <option value="7" ${selectedDays==='7'?'selected':''}>Last 7 Days</option>
+                <option value="all" ${selectedDays==='all'?'selected':''}>All Time</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 4 KPI Cards Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- Total Scans -->
+            <div class="kpi-card kpi-purple">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white flex-shrink-0" style="background: linear-gradient(135deg,#7c3aed,#9333ea); box-shadow: 0 6px 14px rgba(124,58,237,.28);">${ICONS.layers}</div>
+                  <div>
+                    <p class="text-[12px] font-bold text-main">Total Scans</p>
+                    <p class="text-[28px] font-extrabold text-main leading-tight mt-0.5">${total}</p>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 whitespace-nowrap">${selectedDays==='all'?'All Time':'Live'}</span>
+              </div>
+              <div class="mt-2 flex items-end justify-between gap-2">
+                <span class="text-[11px] text-muted font-medium">${selectedDays==='all'?'All recorded scans':`Last ${selectedDays} days`}</span>
+                ${sparklineSvg('#7c3aed', 'spPurple', 'M2 28 C18 22, 26 30, 44 20 C60 12, 72 22, 92 14 C104 9, 112 7, 118 5', 'M2 28 C18 22, 26 30, 44 20 C60 12, 72 22, 92 14 C104 9, 112 7, 118 5 L118 36 L2 36 Z')}
+              </div>
+            </div>
+
+            <!-- Safe Results -->
+            <div class="kpi-card kpi-green">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white flex-shrink-0" style="background: linear-gradient(135deg,#10b981,#16a34a); box-shadow: 0 6px 14px rgba(16,185,129,.28);">${ICONS.shield}</div>
+                  <div>
+                    <p class="text-[12px] font-bold text-main">Safe Results</p>
+                    <p class="text-[28px] font-extrabold text-main leading-tight mt-0.5">${safe}</p>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 whitespace-nowrap">${pct(safe)}%</span>
+              </div>
+              <div class="mt-2 flex items-end justify-between gap-2">
+                <span class="text-[11px] text-muted font-medium">${pct(safe)}% of total scans</span>
+                ${sparklineSvg('#16a34a', 'spGreen', 'M2 30 C20 26, 30 16, 48 22 C66 28, 76 12, 94 16 C105 18, 112 10, 118 6', 'M2 30 C20 26, 30 16, 48 22 C66 28, 76 12, 94 16 C105 18, 112 10, 118 6 L118 36 L2 36 Z')}
+              </div>
+            </div>
+
+            <!-- Medium Risk -->
+            <div class="kpi-card kpi-amber">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white flex-shrink-0" style="background: linear-gradient(135deg,#fbbf24,#f59e0b); box-shadow: 0 6px 14px rgba(245,158,11,.28);">${ICONS.alert}</div>
+                  <div>
+                    <p class="text-[12px] font-bold text-main">Medium Risk</p>
+                    <p class="text-[28px] font-extrabold text-main leading-tight mt-0.5">${medium}</p>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 whitespace-nowrap">${pct(medium)}%</span>
+              </div>
+              <div class="mt-2 flex items-end justify-between gap-2">
+                <span class="text-[11px] text-muted font-medium">${pct(medium)}% of total scans</span>
+                ${sparklineSvg('#f59e0b', 'spAmber', 'M2 30 C20 24, 34 28, 52 18 C68 10, 82 24, 98 14 C108 9, 114 8, 118 6', 'M2 30 C20 24, 34 28, 52 18 C68 10, 82 24, 98 14 C108 9, 114 8, 118 6 L118 36 L2 36 Z')}
+              </div>
+            </div>
+
+            <!-- High Risk -->
+            <div class="kpi-card kpi-red">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white flex-shrink-0" style="background: linear-gradient(135deg,#fb5a6d,#ef4444); box-shadow: 0 6px 14px rgba(239,68,68,.28);">${ICONS.bug}</div>
+                  <div>
+                    <p class="text-[12px] font-bold text-main">High Risk</p>
+                    <p class="text-[28px] font-extrabold text-main leading-tight mt-0.5">${high}</p>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 whitespace-nowrap">${pct(high)}%</span>
+              </div>
+              <div class="mt-2 flex items-end justify-between gap-2">
+                <span class="text-[11px] text-muted font-medium">${pct(high)}% of total scans</span>
+                ${sparklineSvg('#ef4444', 'spRed', 'M2 28 C18 16, 32 22, 48 16 C64 11, 76 26, 94 14 C105 8, 113 10, 118 7', 'M2 28 C18 16, 32 22, 48 16 C64 11, 76 26, 94 14 C105 8, 113 10, 118 7 L118 36 L2 36 Z')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions Bar -->
+          <div class="surface rounded-2xl px-5 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0">${ICONS.bolt}</div>
+              <div>
+                <h2 class="text-[14.5px] font-extrabold text-main leading-tight">Quick Actions</h2>
+                <p class="text-[11.5px] text-muted">Analyze suspicious content instantly.</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <button onclick="navigate('/user/url-scanner')" class="btn-purple px-5 py-2.5 rounded-xl text-[12.5px] font-semibold flex items-center gap-2 cursor-pointer">
+                <span class="w-4 h-4 flex items-center">${ICONS.url}</span> Scan URL
+              </button>
+              <button onclick="navigate('/user/email-analyzer')" class="btn-outline px-4 py-2.5 rounded-xl text-[12.5px] font-semibold flex items-center gap-2 cursor-pointer">
+                <span class="w-4 h-4 flex items-center">${ICONS.email}</span> Analyze Email
+              </button>
+              <button onclick="navigate('/user/message-analyzer')" class="btn-outline px-4 py-2.5 rounded-xl text-[12.5px] font-semibold flex items-center gap-2 cursor-pointer">
+                <span class="w-4 h-4 flex items-center">${ICONS.message}</span> Analyze Message
+              </button>
+              <button onclick="navigate('/user/history')" class="btn-outline px-4 py-2.5 rounded-xl text-[12.5px] font-semibold flex items-center gap-2 cursor-pointer">
+                <span class="w-4 h-4 flex items-center">${ICONS.history}</span> View History
+              </button>
+            </div>
+          </div>
+
+          <!-- Charts Row 1: Scanning Activity + Threat Distribution -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+            <div class="xl:col-span-8 surface rounded-2xl p-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div class="flex items-start gap-2.5">
+                  <div class="mt-0.5 text-[#6d28d9]">
+                    <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>
+                  </div>
+                  <div>
+                    <h2 class="text-[15.5px] font-extrabold text-main leading-tight">Scanning Activity</h2>
+                    <p class="text-[11.5px] text-muted">Your scan trends over time.</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-4 text-[12px] font-semibold text-main">
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#7c3aed]"></span>URL</span>
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#2563eb]"></span>Email</span>
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#16a34a]"></span>Message</span>
+                </div>
+              </div>
+              <div class="h-[225px] relative">
+                <canvas id="chart-activity"></canvas>
+              </div>
+            </div>
+
+            <div class="xl:col-span-4 surface rounded-2xl p-5 flex flex-col justify-between">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-[#6d28d9] w-5 h-5 flex items-center">${ICONS.shield}</span>
+                <h2 class="text-[15.5px] font-extrabold text-main">Threat Distribution</h2>
+              </div>
+              <div class="flex flex-col sm:flex-row xl:flex-col 2xl:flex-row items-center justify-center gap-5 my-auto py-2">
+                <div class="relative w-[158px] h-[158px] flex-shrink-0">
+                  <canvas id="chart-threat"></canvas>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                    <span class="text-[26px] font-extrabold text-main leading-none">${total}</span>
+                    <span class="text-[11px] font-medium text-muted mt-1">Total Scans</span>
+                  </div>
+                </div>
+                <div class="space-y-3 w-full max-w-[200px] text-[12.5px]">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2 text-main font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#16a34a]"></span>Safe (${pct(safe)}%)</span>
+                    <span class="font-extrabold text-main">${safe}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2 text-main font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#f59e0b]"></span>Medium (${pct(medium)}%)</span>
+                    <span class="font-extrabold text-main">${medium}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2 text-main font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#ef4444]"></span>High (${pct(high)}%)</span>
+                    <span class="font-extrabold text-main">${high}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row 2: Scan Type Distribution + Recent Scans -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+            <div class="xl:col-span-4 surface rounded-2xl p-5 flex flex-col justify-between">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-[#6d28d9]">${ICONS.layers}</span>
+                <h2 class="text-[15.5px] font-extrabold text-main">Scan Type Distribution</h2>
+              </div>
+              <div class="flex flex-col sm:flex-row xl:flex-col 2xl:flex-row items-center justify-center gap-5 my-auto py-2">
+                <div class="w-[152px] h-[152px] flex-shrink-0 relative">
+                  <canvas id="chart-types"></canvas>
+                </div>
+                <div class="space-y-3 w-full max-w-[200px] text-[12.5px]">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2 text-main font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#7c3aed]"></span>URL Scan</span>
+                    <span class="font-extrabold text-main">${urlPct}%</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2 text-main font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#2563eb]"></span>Email Analysis</span>
+                    <span class="font-extrabold text-main">${emailPct}%</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2 text-main font-medium"><span class="w-2.5 h-2.5 rounded-full bg-[#16a34a]"></span>Message Analysis</span>
+                    <span class="font-extrabold text-main">${msgPct}%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="xl:col-span-8 surface rounded-2xl p-5">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-full bg-purple-50 dark:bg-purple-900/30 text-[#6d28d9] flex items-center justify-center"><span class="w-4 h-4 flex items-center">${ICONS.history}</span></div>
+                  <div>
+                    <h2 class="text-[15.5px] font-extrabold text-main leading-tight">Recent Scans</h2>
+                    <p class="text-[11.5px] text-muted">Your latest scan activities.</p>
+                  </div>
+                </div>
+                <button onclick="navigate('/user/history')" class="text-[12.5px] font-bold text-[#6d28d9] hover:underline cursor-pointer">View All →</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-soft text-[11px] font-semibold text-muted uppercase tracking-wide">
+                      <th class="py-2.5 pr-3">#</th>
+                      <th class="py-2.5 px-3">Type</th>
+                      <th class="py-2.5 px-3">Input (URL / Subject / Message)</th>
+                      <th class="py-2.5 px-3">Risk Score</th>
+                      <th class="py-2.5 px-3">Result</th>
+                      <th class="py-2.5 px-3">Date &amp; Time</th>
+                      <th class="py-2.5 pl-3 text-right">View</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[var(--border-soft)] text-[12.5px]">
+                    ${recent.length ? recent.map((s, idx) => `
+                      <tr class="hover:bg-[var(--bg-subtle)] transition">
+                        <td class="py-2.5 pr-3 font-semibold text-muted">${idx + 1}</td>
+                        <td class="py-2.5 px-3 whitespace-nowrap">${typeBadge(s.type)}</td>
+                        <td class="py-2.5 px-3 max-w-[240px] truncate text-main font-medium" title="${escapeHtml(s.target || s.content || '')}">${escapeHtml(s.target || s.content || '—')}</td>
+                        <td class="py-2.5 px-3 font-extrabold ${riskScoreColor(s.risk_score)} whitespace-nowrap">${s.risk_score ?? 0}/100</td>
+                        <td class="py-2.5 px-3 whitespace-nowrap">${riskPill(s.risk_level)}</td>
+                        <td class="py-2.5 px-3 text-[11.5px] text-muted whitespace-nowrap">${formatDate(s.created_at)}</td>
+                        <td class="py-2.5 pl-3 text-right">
+                          <button onclick='openScanModalById(${JSON.stringify(s.id)})' class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#6d28d9] hover:bg-purple-100 dark:hover:bg-purple-900/40 transition cursor-pointer" title="View details">${ICONS.eye}</button>
+                        </td>
+                      </tr>
+                    `).join('') : `
+                      <tr><td colspan="7" class="py-10 text-center text-muted text-xs">No scans yet. Click <strong>Scan URL</strong> above to run your first phishing check!</td></tr>
+                    `}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      renderCharts(stats);
+    }
+
+    function updateNotifDot(scans) {
+      const dot = document.getElementById('notif-dot');
+      if (dot) dot.classList.toggle('hidden', !scans.some(s => s.risk_level === 'HIGH'));
+    }
+
+    // Plugin to draw white % labels inside Pie Chart slices
+    const pieLabelPlugin = {
+      id: 'pieLabelPlugin',
+      afterDatasetsDraw(chart) {
+        if (chart.config.type !== 'pie') return;
+        const { ctx } = chart;
+        const ds = chart.data.datasets[0];
+        const total = ds.data.reduce((a, b) => a + b, 0);
+        if (!total) return;
+        const meta = chart.getDatasetMeta(0);
+        ctx.save();
+        ctx.font = '700 11px Inter, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        meta.data.forEach((arc, i) => {
+          const val = ds.data[i];
+          if (!val) return;
+          const pct = (val / total) * 100;
+          if (pct < 8) return;
+          const pos = arc.tooltipPosition();
+          ctx.fillText(`${pct.toFixed(1)}%`, pos.x, pos.y);
+        });
+        ctx.restore();
+      }
+    };
+
+    function renderCharts(stats) {
+      if (!stats) return;
+      destroyCharts();
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(255,255,255,0.08)' : '#eeeaf7';
+      const tickColor = isDark ? '#a19ec0' : '#6b6880';
+
+      // 1. Scanning Activity Line/Area Chart
+      const actEl = document.getElementById('chart-activity');
+      if (actEl) {
+        const ctx = actEl.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 0, 220);
+        grad.addColorStop(0, 'rgba(124, 58, 237, 0.34)');
+        grad.addColorStop(1, 'rgba(124, 58, 237, 0.02)');
+        const tl = stats.timeline || { labels: [], url: [], email: [], message: [] };
+        const maxVal = Math.max(5, ...tl.url, ...tl.email, ...tl.message);
+
+        charts.activity = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: tl.labels,
+            datasets: [
+              {
+                label: 'URL',
+                data: tl.url,
+                borderColor: '#7c3aed',
+                backgroundColor: grad,
+                borderWidth: 2.5,
+                fill: true,
+                tension: 0.35,
+                pointBackgroundColor: isDark ? '#181930' : '#ffffff',
+                pointBorderColor: '#7c3aed',
+                pointBorderWidth: 2.2,
+                pointRadius: 4,
+                pointHoverRadius: 6
+              },
+              {
+                label: 'Email',
+                data: tl.email,
+                borderColor: '#2563eb',
+                backgroundColor: 'transparent',
+                borderWidth: 2,
+                fill: false,
+                tension: 0.35,
+                pointBackgroundColor: isDark ? '#181930' : '#ffffff',
+                pointBorderColor: '#2563eb',
+                pointBorderWidth: 2,
+                pointRadius: 3.5,
+                pointHoverRadius: 5.5
+              },
+              {
+                label: 'Message',
+                data: tl.message,
+                borderColor: '#16a34a',
+                backgroundColor: 'transparent',
+                borderWidth: 2,
+                fill: false,
+                tension: 0.35,
+                pointBackgroundColor: isDark ? '#181930' : '#ffffff',
+                pointBorderColor: '#16a34a',
+                pointBorderWidth: 2,
+                pointRadius: 3.5,
+                pointHoverRadius: 5.5
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 11, weight: 500 } } },
+              y: {
+                beginAtZero: true,
+                suggestedMax: maxVal + 1,
+                grid: { color: gridColor },
+                ticks: { color: tickColor, precision: 0, font: { size: 11, weight: 500 } }
+              }
+            }
+          }
+        });
+      }
+
+      // 2. Threat Distribution Doughnut
+      const thEl = document.getElementById('chart-threat');
+      if (thEl) {
+        const s = stats.safeScans || 0;
+        const m = stats.mediumRiskScans || 0;
+        const h = stats.highRiskScans || 0;
+        const hasData = (s + m + h) > 0;
+        charts.threat = new Chart(thEl, {
+          type: 'doughnut',
+          data: {
+            labels: hasData ? ['Safe', 'Medium Risk', 'High Risk'] : ['No Scans'],
+            datasets: [{
+              data: hasData ? [s, m, h] : [1],
+              backgroundColor: hasData ? ['#16a34a', '#f59e0b', '#ef4444'] : [isDark ? '#2b2d4d' : '#e5e7eb'],
+              borderWidth: 0,
+              hoverOffset: hasData ? 5 : 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            cutout: '66%',
+            plugins: { legend: { display: false }, tooltip: { enabled: hasData } }
+          }
+        });
+      }
+
+      // 3. Scan Type Distribution Pie
+      const tyEl = document.getElementById('chart-types');
+      if (tyEl) {
+        const tb = stats.typeBreakdown || { url: 0, email: 0, message: 0 };
+        const hasData = (tb.url + tb.email + tb.message) > 0;
+        charts.types = new Chart(tyEl, {
+          type: 'pie',
+          data: {
+            labels: hasData ? ['URL Scan', 'Email Analysis', 'Message Analysis'] : ['No Scans'],
+            datasets: [{
+              data: hasData ? [tb.url, tb.email, tb.message] : [1],
+              backgroundColor: hasData ? ['#7c3aed', '#2563eb', '#16a34a'] : [isDark ? '#2b2d4d' : '#e5e7eb'],
+              borderWidth: 0,
+              hoverOffset: hasData ? 5 : 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: { legend: { display: false }, tooltip: { enabled: hasData } }
+          },
+          plugins: hasData ? [pieLabelPlugin] : []
+        });
+      }
+    }
+
+    // ---------- SCANNER PAGES (URL, Email, Message) ----------
+    function renderScannerPage(container, mode) {
+      const meta = {
+        url: {
+          title: 'URL Scanner',
+          subtitle: 'Verify suspicious website links before visiting them.',
+          placeholder: 'http://secure-paypal-login-free.com',
+          btn: 'Scan URL',
+          samples: ['http://secure-paypal-login-free.com', 'https://www.google.com', 'http://bank-verify-account.xyz/login'],
+          icon: ICONS.url
+        },
+        email: {
+          title: 'Email Analyzer',
+          subtitle: 'Paste suspicious email content to detect phishing attempts.',
+          placeholder: 'Your bank account will be suspended immediately. Verify your password now at http://fake-bank.xyz',
+          btn: 'Analyze Email',
+          samples: [
+            'URGENT: Your bank account will be suspended immediately. Click here to verify your password now.',
+            'Hi team, please find the updated project notes attached for tomorrow morning standup.'
+          ],
+          icon: ICONS.email
+        },
+        message: {
+          title: 'Message Analyzer',
+          subtitle: 'Analyze SMS, WhatsApp, or social messages for scam patterns.',
+          placeholder: 'Congratulations! You won ₹50,000 lottery prize. Share your OTP to claim immediately!',
+          btn: 'Analyze Message',
+          samples: [
+            'Congratulations! You won ₹50,000! Share your OTP immediately to claim your prize.',
+            'Hey, are we still meeting at 5 PM today?'
+          ],
+          icon: ICONS.message
+        }
+      }[mode];
+
+      container.innerHTML = `
+        <div class="space-y-5 fade-in max-w-5xl">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white flex-shrink-0" style="background: var(--purple-grad);">${meta.icon}</div>
+            <div>
+              <h1 class="text-2xl font-extrabold text-main">${meta.title}</h1>
+              <p class="text-xs text-muted mt-0.5">${meta.subtitle}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-6 surface rounded-2xl p-5 space-y-4">
+              <form onsubmit="submitScan(event, '${mode}')" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-bold text-main mb-1.5">${mode==='url' ? 'Website URL' : 'Paste Content'}</label>
+                  ${mode === 'url'
+                    ? `<input id="scan-input" type="text" required placeholder="${meta.placeholder}" class="w-full px-4 py-3 text-sm rounded-xl border border-soft bg-[var(--bg-subtle)] text-main focus:outline-none focus:border-[#7c3aed]" />`
+                    : `<textarea id="scan-input" rows="6" required placeholder="${meta.placeholder}" class="w-full px-4 py-3 text-sm rounded-xl border border-soft bg-[var(--bg-subtle)] text-main focus:outline-none focus:border-[#7c3aed]"></textarea>`
+                  }
+                </div>
+                <button type="submit" id="scan-submit-btn" class="w-full btn-purple py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer">
+                  <span class="w-4 h-4 flex items-center">${meta.icon}</span>
+                  <span>${meta.btn}</span>
+                </button>
+              </form>
+
+              <div class="pt-3 border-t border-soft">
+                <p class="text-[11px] font-bold text-muted uppercase tracking-wide mb-2">Try a sample</p>
+                <div class="space-y-1.5">
+                  ${meta.samples.map(s => `
+                    <button type="button" onclick="document.getElementById('scan-input').value=${JSON.stringify(s)}"
+                      class="w-full text-left px-3 py-2 rounded-lg text-[11.5px] subtle-bg border border-soft hover:border-purple-400 text-main truncate cursor-pointer">${escapeHtml(s)}</button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 surface rounded-2xl p-5" id="scan-result-panel">
+              <div class="h-full flex flex-col items-center justify-center text-center py-12 text-muted">
+                <div class="w-14 h-14 rounded-2xl subtle-bg flex items-center justify-center text-[#6d28d9] mb-3">${ICONS.shield}</div>
+                <p class="text-sm font-bold text-main">Ready to Analyze</p>
+                <p class="text-xs text-muted mt-1 max-w-xs">Submit a ${mode} on the left to calculate its risk score, status verdict, and safety recommendations.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function submitScan(e, mode) {
+      e.preventDefault();
+      const value = document.getElementById('scan-input').value.trim();
+      const btn = document.getElementById('scan-submit-btn');
+      btn.disabled = true;
+      try {
+        const body = mode === 'url' ? { url: value } : { content: value };
+        const res = await apiFetch(`/scan/${mode}`, { method: 'POST', body: JSON.stringify(body) });
+        showToast(`Scan complete: ${res.riskLevel} Risk (${res.riskScore}/100)`, res.riskLevel === 'HIGH' ? 'error' : res.riskLevel === 'MEDIUM' ? 'info' : 'success');
+        const panel = document.getElementById('scan-result-panel');
+        panel.innerHTML = `
+          <div class="space-y-4 fade-in">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="text-[10.5px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-purple-100 text-[#6d28d9]">${mode.toUpperCase()} RESULT</span>
+                <h3 class="text-lg font-extrabold text-main mt-2">${escapeHtml(res.status)}</h3>
+              </div>
+              ${riskPill(res.riskLevel)}
+            </div>
+            <div class="p-4 rounded-xl subtle-bg border border-soft flex items-center justify-between">
+              <div>
+                <p class="text-[11px] font-semibold text-muted uppercase">Calculated Risk Score</p>
+                <p class="text-3xl font-extrabold ${riskScoreColor(res.riskScore)} mt-0.5">${res.riskScore}<span class="text-base text-muted font-semibold">/100</span></p>
+              </div>
+              <div class="w-28 h-2.5 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
+                <div class="h-full rounded-full ${res.riskLevel==='HIGH'?'bg-rose-500':res.riskLevel==='MEDIUM'?'bg-amber-500':'bg-emerald-500'}" style="width:${res.riskScore}%"></div>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl subtle-bg border border-soft">
+              <p class="text-[11px] font-semibold text-muted uppercase mb-1">Recommendation</p>
+              <p class="text-xs font-semibold text-main">${escapeHtml(res.recommendation)}</p>
+            </div>
+            <div class="p-3.5 rounded-xl subtle-bg border border-soft">
+              <p class="text-[11px] font-semibold text-muted uppercase mb-2">Security Findings</p>
+              <ul class="space-y-1.5 text-xs text-main">
+                ${(res.details || []).map(d => `<li class="flex items-start gap-2"><span class="mt-0.5 w-1.5 h-1.5 rounded-full bg-[#6d28d9] flex-shrink-0"></span><span>${escapeHtml(d)}</span></li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ---------- SCAN HISTORY / ADMIN DETECTION LOGS ----------
+    async function renderHistoryPage(container, isAdminLogs) {
+      const scans = await apiFetch(isAdminLogs ? '/admin/logs' : '/scans');
+      lastScansCache = scans;
+      container.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-extrabold text-main">${isAdminLogs ? 'System Detection Logs' : 'Scan History'}</h1>
+              <p class="text-xs text-muted mt-0.5">${isAdminLogs ? 'Monitor all URL, email, and message scans across all users.' : 'Review your personal past scan activities.'}</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <input id="history-filter-q" type="text" placeholder="Filter input..." oninput="filterHistoryRows(${isAdminLogs})"
+                class="px-3 py-2 text-xs rounded-xl border border-soft bg-[var(--bg-surface)] text-main focus:outline-none focus:border-[#7c3aed]" />
+              <select id="history-filter-type" onchange="filterHistoryRows(${isAdminLogs})" class="px-3 py-2 text-xs rounded-xl border border-soft bg-[var(--bg-surface)] text-main">
+                <option value="all">All Types</option>
+                <option value="url">URL</option>
+                <option value="email">Email</option>
+                <option value="message">Message</option>
+              </select>
+              <select id="history-filter-risk" onchange="filterHistoryRows(${isAdminLogs})" class="px-3 py-2 text-xs rounded-xl border border-soft bg-[var(--bg-surface)] text-main">
+                <option value="all">All Risks</option>
+                <option value="HIGH">High Risk</option>
+                <option value="MEDIUM">Medium Risk</option>
+                <option value="LOW">Safe</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="surface rounded-2xl p-5 overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-soft text-[11px] font-semibold text-muted uppercase tracking-wide">
+                  <th class="py-2.5 pr-3">#</th>
+                  ${isAdminLogs ? '<th class="py-2.5 px-3">Account</th>' : ''}
+                  <th class="py-2.5 px-3">Type</th>
+                  <th class="py-2.5 px-3">Input</th>
+                  <th class="py-2.5 px-3">Risk Score</th>
+                  <th class="py-2.5 px-3">Result</th>
+                  <th class="py-2.5 px-3">Date &amp; Time</th>
+                  <th class="py-2.5 pl-3 text-right">View</th>
+                </tr>
+              </thead>
+              <tbody id="history-rows" class="divide-y divide-[var(--border-soft)] text-[12.5px]"></tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      filterHistoryRows(isAdminLogs);
+    }
+
+    function filterHistoryRows(isAdminLogs) {
+      const q = (document.getElementById('history-filter-q')?.value || '').toLowerCase();
+      const type = document.getElementById('history-filter-type')?.value || 'all';
+      const risk = document.getElementById('history-filter-risk')?.value || 'all';
+      const filtered = lastScansCache.filter(s => {
+        const text = `${s.target || ''} ${s.content || ''} ${s.user_email || ''} ${s.user_name || ''}`.toLowerCase();
+        if (q && !text.includes(q)) return false;
+        if (type !== 'all' && String(s.type).toLowerCase() !== type) return false;
+        if (risk !== 'all' && String(s.risk_level).toUpperCase() !== risk) return false;
+        return true;
+      });
+      const tbody = document.getElementById('history-rows');
+      tbody.innerHTML = filtered.length ? filtered.map((s, idx) => `
+        <tr class="hover:bg-[var(--bg-subtle)] transition">
+          <td class="py-2.5 pr-3 text-muted font-semibold">${idx + 1}</td>
+          ${isAdminLogs ? `<td class="py-2.5 px-3"><div class="text-xs font-bold text-main">${escapeHtml(s.user_name || 'Unknown')}</div><div class="text-[10.5px] text-muted">${escapeHtml(s.user_email || '')}</div></td>` : ''}
+          <td class="py-2.5 px-3 whitespace-nowrap">${typeBadge(s.type)}</td>
+          <td class="py-2.5 px-3 max-w-[260px] truncate text-main font-medium">${escapeHtml(s.target || s.content || '')}</td>
+          <td class="py-2.5 px-3 font-extrabold ${riskScoreColor(s.risk_score)} whitespace-nowrap">${s.risk_score ?? 0}/100</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${riskPill(s.risk_level)}</td>
+          <td class="py-2.5 px-3 text-[11.5px] text-muted whitespace-nowrap">${formatDate(s.created_at)}</td>
+          <td class="py-2.5 pl-3 text-right">
+            <button onclick='openScanModalById(${JSON.stringify(s.id)})' class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-[#6d28d9] hover:bg-purple-100 cursor-pointer">${ICONS.eye}</button>
+          </td>
+        </tr>
+      `).join('') : `<tr><td colspan="${isAdminLogs?8:7}" class="py-10 text-center text-xs text-muted">No matching scans found.</td></tr>`;
+    }
+
+    // ---------- REPORTS PAGE ----------
+    async function renderReportsPage(container, isAdmin) {
+      const scans = await apiFetch(isAdmin ? '/admin/logs' : '/scans');
+      lastScansCache = scans;
+      const high = scans.filter(s => s.risk_level === 'HIGH');
+      const med = scans.filter(s => s.risk_level === 'MEDIUM');
+      container.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-extrabold text-main">${isAdmin ? 'System Threat Reports' : 'Threat Reports'}</h1>
+              <p class="text-xs text-muted mt-0.5">Summary of detected phishing threats with CSV export and print support.</p>
+            </div>
+            <div class="flex gap-2 no-print">
+              <button onclick="exportScansCsv()" class="btn-outline px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Export CSV</button>
+              <button onclick="window.print()" class="btn-purple px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Print Report</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="kpi-card kpi-purple"><p class="text-xs font-bold text-muted">Total Audited</p><p class="text-3xl font-extrabold text-main mt-1">${scans.length}</p></div>
+            <div class="kpi-card kpi-red"><p class="text-xs font-bold text-muted">High-Risk Threats</p><p class="text-3xl font-extrabold text-rose-600 mt-1">${high.length}</p></div>
+            <div class="kpi-card kpi-amber"><p class="text-xs font-bold text-muted">Medium Warnings</p><p class="text-3xl font-extrabold text-amber-600 mt-1">${med.length}</p></div>
+          </div>
+
+          <div class="surface rounded-2xl p-5">
+            <h2 class="text-sm font-extrabold text-main mb-3">Flagged Threat Entries</h2>
+            <div class="space-y-2.5">
+              ${[...high, ...med].length ? [...high, ...med].map(s => `
+                <div class="p-3.5 rounded-xl subtle-bg border border-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 mb-1">${typeBadge(s.type)} ${riskPill(s.risk_level)} <span class="text-xs font-extrabold ${riskScoreColor(s.risk_score)}">${s.risk_score}/100</span></div>
+                    <p class="text-xs font-mono text-main truncate">${escapeHtml(s.target || s.content || '')}</p>
+                    <p class="text-[11px] text-muted mt-0.5">${escapeHtml(s.recommendation || '')}</p>
+                  </div>
+                  <button onclick='openScanModalById(${JSON.stringify(s.id)})' class="btn-outline px-3 py-1.5 rounded-lg text-[11.5px] font-semibold flex-shrink-0 cursor-pointer">View Details</button>
+                </div>
+              `).join('') : '<p class="text-xs text-muted py-6 text-center">No flagged medium or high risk threats yet.</p>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportScansCsv() {
+      const headers = ['ID', 'Type', 'Input', 'Risk Score', 'Risk Level', 'Status', 'Date'];
+      const rows = lastScansCache.map(s => [
+        s.id, s.type, (s.target || s.content || '').replace(/"/g, '""'),
+        s.risk_score, s.risk_level, (s.status || '').replace(/"/g, '""'), s.created_at
+      ]);
+      const csv = [headers.join(','), ...rows.map(r => r.map(v => `"${v}"`).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `phishing-report-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      showToast('CSV report downloaded.', 'success');
+    }
+
+    // ---------- PROFILE PAGE ----------
+    function renderProfilePage(container) {
+      container.innerHTML = `
+        <div class="space-y-5 fade-in max-w-2xl">
+          <div>
+            <h1 class="text-2xl font-extrabold text-main">Profile &amp; Account</h1>
+            <p class="text-xs text-muted mt-0.5">Manage your personal details. Account role is managed strictly by the server.</p>
+          </div>
+          <div class="surface rounded-2xl p-6 space-y-5">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-white text-xl font-extrabold" style="background: var(--purple-grad);">${initials(currentUser.name)}</div>
+              <div>
+                <h2 class="text-lg font-extrabold text-main">${escapeHtml(currentUser.name)}</h2>
+                <p class="text-xs text-muted">${escapeHtml(currentUser.email)}</p>
+                <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-100 text-emerald-700">Role: ${currentUser.role} (Read-Only)</span>
+              </div>
+            </div>
+            <form onsubmit="saveProfile(event)" class="space-y-4 pt-4 border-t border-soft">
+              <div>
+                <label class="block text-xs font-bold text-main mb-1.5">Display Name</label>
+                <input id="profile-name" type="text" required value="${escapeHtml(currentUser.name)}"
+                  class="w-full px-4 py-2.5 text-sm rounded-xl border border-soft bg-[var(--bg-subtle)] text-main focus:outline-none focus:border-[#7c3aed]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-main mb-1.5">Email Address</label>
+                <input type="email" disabled value="${escapeHtml(currentUser.email)}"
+                  class="w-full px-4 py-2.5 text-sm rounded-xl border border-soft bg-[var(--bg-subtle)] text-muted opacity-75" />
+              </div>
+              <button type="submit" class="btn-purple px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">Save Changes</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+    async function saveProfile(e) {
+      e.preventDefault();
+      try {
+        const name = document.getElementById('profile-name').value.trim();
+        const data = await apiFetch('/profile', { method: 'PUT', body: JSON.stringify({ name }) });
+        currentUser = data.user;
+        localStorage.setItem('phishguard_user', JSON.stringify(currentUser));
+        renderSidebar();
+        renderProfilePage(document.getElementById('page-content'));
+        showToast('Profile updated!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // ---------- AWARENESS & HELP PAGES ----------
+    function renderAwarenessPage(container) {
+      const tips = [
+        { title: 'Check the Protocol & Domain', desc: 'Always verify HTTPS and watch for lookalike spellings like "paypa1-login-free.com" or unusual TLDs (.xyz, .tk, .ml).' },
+        { title: 'Beware of Urgency Language', desc: 'Phrases like "Account suspended in 24 hours" or "Verify immediately" are classic tactics designed to cause panic.' },
+        { title: 'Never Share OTPs or Passwords', desc: 'Legitimate banks and services never ask for your password, CVV, PIN, or OTP via email, SMS, or WhatsApp.' },
+        { title: 'Hover Before You Click', desc: 'Inspect embedded links before clicking, or paste them into the URL Scanner first for a quick safety check.' }
+      ];
+      container.innerHTML = `
+        <div class="space-y-5 fade-in max-w-4xl">
+          <div>
+            <h1 class="text-2xl font-extrabold text-main">Security Awareness</h1>
+            <p class="text-xs text-muted mt-0.5">Essential practices to protect yourself from phishing attacks.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${tips.map((t, i) => `
+              <div class="surface rounded-2xl p-5">
+                <div class="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-900/40 text-[#6d28d9] font-extrabold text-sm flex items-center justify-center mb-3">0${i+1}</div>
+                <h3 class="text-sm font-extrabold text-main">${t.title}</h3>
+                <p class="text-xs text-muted mt-1.5 leading-relaxed">${t.desc}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHelpPage(container) {
+      container.innerHTML = `
+        <div class="space-y-5 fade-in max-w-3xl">
+          <div>
+            <h1 class="text-2xl font-extrabold text-main">Help &amp; Support</h1>
+            <p class="text-xs text-muted mt-0.5">How the AI Phishing Detection Platform evaluates risk.</p>
+          </div>
+          <div class="surface rounded-2xl p-6 space-y-4 text-xs text-muted leading-relaxed">
+            <div><h3 class="text-sm font-bold text-main mb-1">Risk Levels</h3><p><strong class="text-emerald-600">Safe (0–24)</strong>: No strong phishing indicators detected. <strong class="text-amber-600">Medium Risk (25–49)</strong>: Proceed with caution and verify the sender. <strong class="text-rose-600">High Risk (50–100)</strong>: Avoid visiting links or sharing personal data.</p></div>
+            <div><h3 class="text-sm font-bold text-main mb-1">Keyboard Shortcuts</h3><p>Press <kbd class="px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] border border-soft font-semibold">Ctrl + K</kbd> anywhere to open quick navigation search.</p></div>
+            <div><h3 class="text-sm font-bold text-main mb-1">Role Separation</h3><p>User and Admin roles are verified strictly on the backend from the server database on every API request. Users can only view their own scans; Admins manage users, keywords, detection logs, and platform settings.</p></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- ADMIN DASHBOARD ----------
+    async function renderAdminDashboard(container) {
+      const [analytics, logs] = await Promise.all([
+        apiFetch(`/admin/analytics?days=${encodeURIComponent(selectedDays)}`),
+        apiFetch('/admin/logs')
+      ]);
+      lastStatsCache = analytics;
+      lastScansCache = logs;
+      updateNotifDot(logs);
+
+      const total = analytics.totalScans || 0;
+      const safe = analytics.safeScans || 0;
+      const medium = analytics.mediumRiskScans || 0;
+      const high = analytics.highRiskScans || 0;
+      const pct = (n) => total ? ((n / total) * 100).toFixed(1) : '0.0';
+      const tb = analytics.typeBreakdown || { url: 0, email: 0, message: 0 };
+
+      container.innerHTML = `
+        <div class="space-y-4 fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-[24px] font-extrabold text-main">Admin Dashboard</h1>
+              <p class="text-[12.5px] text-muted">System-wide threat monitoring, user analytics, and phishing rules.</p>
+            </div>
+            <div class="relative inline-flex items-center surface rounded-xl px-3 py-2 gap-2">
+              <span class="text-muted">${ICONS.calendar}</span>
+              <select onchange="selectedDays=this.value; renderAdminDashboard(document.getElementById('page-content'))"
+                class="text-[12.5px] font-semibold text-main bg-transparent focus:outline-none cursor-pointer">
+                <option value="30" ${selectedDays==='30'?'selected':''}>Last 30 Days</option>
+                <option value="7" ${selectedDays==='7'?'selected':''}>Last 7 Days</option>
+                <option value="all" ${selectedDays==='all'?'selected':''}>All Time</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="kpi-card kpi-purple"><div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl flex items-center justify-center text-white" style="background:linear-gradient(135deg,#7c3aed,#9333ea)">${ICONS.layers}</div><div><p class="text-xs font-bold text-main">System Scans</p><p class="text-[28px] font-extrabold text-main leading-tight">${total}</p></div></div><p class="text-[11px] text-muted mt-2">Across all user accounts</p></div>
+            <div class="kpi-card kpi-green"><div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl flex items-center justify-center text-white" style="background:linear-gradient(135deg,#10b981,#16a34a)">${ICONS.users}</div><div><p class="text-xs font-bold text-main">Normal Users</p><p class="text-[28px] font-extrabold text-main leading-tight">${analytics.totalUsers}</p></div></div><p class="text-[11px] text-muted mt-2">${analytics.activeUsers} active · ${analytics.disabledUsers} disabled</p></div>
+            <div class="kpi-card kpi-amber"><div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl flex items-center justify-center text-white" style="background:linear-gradient(135deg,#fbbf24,#f59e0b)">${ICONS.keywords}</div><div><p class="text-xs font-bold text-main">Active Keywords</p><p class="text-[28px] font-extrabold text-main leading-tight">${analytics.totalKeywords}</p></div></div><p class="text-[11px] text-muted mt-2">Detection rule signatures</p></div>
+            <div class="kpi-card kpi-red"><div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl flex items-center justify-center text-white" style="background:linear-gradient(135deg,#fb5a6d,#ef4444)">${ICONS.bug}</div><div><p class="text-xs font-bold text-main">High Risk Flags</p><p class="text-[28px] font-extrabold text-main leading-tight">${high}</p></div></div><p class="text-[11px] text-muted mt-2">${pct(high)}% of system scans</p></div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+            <div class="xl:col-span-8 surface rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <div><h2 class="text-[15.5px] font-extrabold text-main">System Scanning Activity</h2><p class="text-[11.5px] text-muted">Combined scan trends across the platform.</p></div>
+                <div class="flex items-center gap-3 text-xs font-semibold"><span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#7c3aed]"></span>URL</span><span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#2563eb]"></span>Email</span><span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#16a34a]"></span>Message</span></div>
+              </div>
+              <div class="h-[225px]"><canvas id="chart-activity"></canvas></div>
+            </div>
+            <div class="xl:col-span-4 surface rounded-2xl p-5 flex flex-col justify-between">
+              <h2 class="text-[15.5px] font-extrabold text-main mb-2">Threat Distribution</h2>
+              <div class="flex items-center justify-center gap-5 my-auto">
+                <div class="relative w-[150px] h-[150px]"><canvas id="chart-threat"></canvas><div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"><span class="text-2xl font-extrabold text-main">${total}</span><span class="text-[10.5px] text-muted">Total</span></div></div>
+                <div class="space-y-2.5 text-xs"><div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#16a34a]"></span>Safe <strong>${safe}</strong></div><div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#f59e0b]"></span>Medium <strong>${medium}</strong></div><div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#ef4444]"></span>High <strong>${high}</strong></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+            <div class="xl:col-span-4 surface rounded-2xl p-5">
+              <h2 class="text-[15.5px] font-extrabold text-main mb-3">Scan Type Distribution</h2>
+              <div class="flex items-center justify-center gap-5">
+                <div class="w-[144px] h-[144px]"><canvas id="chart-types"></canvas></div>
+                <div class="space-y-2.5 text-xs">
+                  <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#7c3aed]"></span>URL <strong>${pct(tb.url)}%</strong></div>
+                  <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#2563eb]"></span>Email <strong>${pct(tb.email)}%</strong></div>
+                  <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#16a34a]"></span>Message <strong>${pct(tb.message)}%</strong></div>
+                </div>
+              </div>
+            </div>
+            <div class="xl:col-span-8 surface rounded-2xl p-5 overflow-x-auto">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-[15.5px] font-extrabold text-main">Latest System Detection Logs</h2>
+                <button onclick="navigate('/admin/detection-logs')" class="text-xs font-bold text-[#6d28d9] hover:underline cursor-pointer">View All →</button>
+              </div>
+              <table class="w-full text-left border-collapse text-xs">
+                <thead><tr class="border-b border-soft text-[10.5px] uppercase text-muted"><th class="py-2 pr-2">User</th><th class="py-2 px-2">Type</th><th class="py-2 px-2">Input</th><th class="py-2 px-2">Score</th><th class="py-2 pl-2">Result</th></tr></thead>
+                <tbody class="divide-y divide-[var(--border-soft)]">
+                  ${logs.slice(0,5).map(s => `
+                    <tr class="hover:bg-[var(--bg-subtle)]"><td class="py-2.5 pr-2 font-semibold text-main">${escapeHtml(s.user_name)}</td><td class="py-2.5 px-2">${typeBadge(s.type)}</td><td class="py-2.5 px-2 max-w-[200px] truncate text-main">${escapeHtml(s.target||s.content||'')}</td><td class="py-2.5 px-2 font-extrabold ${riskScoreColor(s.risk_score)}">${s.risk_score}/100</td><td class="py-2.5 pl-2">${riskPill(s.risk_level)}</td></tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+      renderCharts(analytics);
+    }
+
+    // ---------- ADMIN USERS MANAGEMENT ----------
+    async function renderAdminUsersPage(container) {
+      const [users, admins] = await Promise.all([
+        apiFetch('/admin/users'),
+        apiFetch('/admin/admins')
+      ]);
+      container.innerHTML = `
+        <div class="space-y-5 fade-in">
+          <div>
+            <h1 class="text-2xl font-extrabold text-main">User Management</h1>
+            <p class="text-xs text-muted mt-0.5">ADMIN accounts are strictly separated from normal USER accounts.</p>
+          </div>
+
+          <div class="surface rounded-2xl p-5 overflow-x-auto">
+            <h2 class="text-sm font-extrabold text-main mb-3">Registered Users (Role: USER)</h2>
+            <table class="w-full text-left border-collapse text-xs">
+              <thead><tr class="border-b border-soft text-[10.5px] uppercase text-muted"><th class="py-2.5 pr-3">User</th><th class="py-2.5 px-3">Email</th><th class="py-2.5 px-3">Scans</th><th class="py-2.5 px-3">Status</th><th class="py-2.5 pl-3 text-right">Action</th></tr></thead>
+              <tbody class="divide-y divide-[var(--border-soft)]">
+                ${users.map(u => `
+                  <tr>
+                    <td class="py-3 pr-3 font-bold text-main">${escapeHtml(u.name)}</td>
+                    <td class="py-3 px-3 text-muted">${escapeHtml(u.email)}</td>
+                    <td class="py-3 px-3 font-bold text-main">${u.scanCount}</td>
+                    <td class="py-3 px-3">${u.status==='disabled' ? '<span class="pill-high px-2.5 py-0.5 rounded-full text-[11px] font-bold">Disabled</span>' : '<span class="pill-safe px-2.5 py-0.5 rounded-full text-[11px] font-bold">Active</span>'}</td>
+                    <td class="py-3 pl-3 text-right">
+                      <button onclick="toggleUserStatus('${u.id}','${u.status==='disabled'?'active':'disabled'}')" class="btn-outline px-3 py-1 rounded-lg text-[11px] font-semibold cursor-pointer">${u.status==='disabled'?'Enable':'Disable'}</button>
+                    </td>
+                  </tr>
+                `).join('') || '<tr><td colspan="5" class="py-8 text-center text-muted">No normal users registered yet.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="surface rounded-2xl p-5 overflow-x-auto">
+            <h2 class="text-sm font-extrabold text-main mb-3">System Administrators (Separate Section)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${admins.map(a => `
+                <div class="p-3.5 rounded-xl subtle-bg border border-soft flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold" style="background:var(--purple-grad)">${initials(a.name)}</div>
+                  <div><p class="text-xs font-bold text-main">${escapeHtml(a.name)}</p><p class="text-[11px] text-muted">${escapeHtml(a.email)}</p></div>
+                  <span class="ml-auto px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-[#6d28d9]">ADMIN</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    async function toggleUserStatus(id, status) {
+      try {
+        await apiFetch(`/admin/users/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+        showToast(`User account set to ${status}.`, 'success');
+        renderAdminUsersPage(document.getElementById('page-content'));
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // ---------- ADMIN KEYWORDS ----------
+    async function renderAdminKeywordsPage(container) {
+      const keywords = await apiFetch('/keywords');
+      container.innerHTML = `
+        <div class="space-y-5 fade-in max-w-4xl">
+          <div>
+            <h1 class="text-2xl font-extrabold text-main">Suspicious Keywords</h1>
+            <p class="text-xs text-muted mt-0.5">Manage phishing rule keywords and their risk score weights.</p>
+          </div>
+          <form onsubmit="addKeyword(event)" class="surface rounded-2xl p-4 flex flex-col sm:flex-row gap-3">
+            <input id="kw-text" type="text" required placeholder="Keyword (e.g. lottery)" class="flex-1 px-3.5 py-2 text-sm rounded-xl border border-soft bg-[var(--bg-subtle)] text-main focus:outline-none focus:border-[#7c3aed]" />
+            <input id="kw-score" type="number" min="5" max="100" value="25" class="w-full sm:w-28 px-3.5 py-2 text-sm rounded-xl border border-soft bg-[var(--bg-subtle)] text-main" />
+            <select id="kw-cat" class="w-full sm:w-36 px-3.5 py-2 text-sm rounded-xl border border-soft bg-[var(--bg-subtle)] text-main">
+              <option value="urgency">Urgency</option><option value="financial">Financial</option><option value="credential">Credential</option><option value="scam">Scam</option><option value="custom">Custom</option>
+            </select>
+            <button type="submit" class="btn-purple px-5 py-2 rounded-xl text-sm font-semibold cursor-pointer">Add Keyword</button>
+          </form>
+          <div class="surface rounded-2xl p-5 flex flex-wrap gap-2.5">
+            ${keywords.map(kw => `
+              <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl subtle-bg border border-soft text-xs font-semibold text-main">
+                <span>${escapeHtml(kw.keyword)}</span>
+                <span class="px-1.5 py-0.5 rounded bg-purple-100 dark:bg-purple-900/40 text-[#6d28d9] text-[10px]">+${kw.risk_score}</span>
+                <button onclick="deleteKeyword(${JSON.stringify(kw.keyword)})" class="text-rose-500 hover:text-rose-700 font-bold cursor-pointer">×</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+    async function addKeyword(e) {
+      e.preventDefault();
+      try {
+        await apiFetch('/keywords', {
+          method: 'POST',
+          body: JSON.stringify({
+            keyword: document.getElementById('kw-text').value.trim(),
+            risk_score: Number(document.getElementById('kw-score').value) || 25,
+            category: document.getElementById('kw-cat').value
+          })
+        });
+        showToast('Keyword added!', 'success');
+        renderAdminKeywordsPage(document.getElementById('page-content'));
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+    async function deleteKeyword(kw) {
+      try {
+        await apiFetch(`/keywords/${encodeURIComponent(kw)}`, { method: 'DELETE' });
+        showToast(`Deleted "${kw}".`, 'info');
+        renderAdminKeywordsPage(document.getElementById('page-content'));
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // ---------- ADMIN ANALYTICS & SETTINGS ----------
+    async function renderAdminAnalyticsPage(container) {
+      await renderAdminDashboard(container);
+    }
+    async function renderAdminSettingsPage(container) {
+      const settings = await apiFetch('/admin/settings');
+      container.innerHTML = `
+        <div class="space-y-5 fade-in max-w-2xl">
+          <div>
+            <h1 class="text-2xl font-extrabold text-main">Platform Settings</h1>
+            <p class="text-xs text-muted mt-0.5">Configure risk thresholds for the heuristic detection engine.</p>
+          </div>
+          <form onsubmit="saveSettings(event)" class="surface rounded-2xl p-6 space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-main mb-1.5">Platform Name</label>
+              <input id="set-name" type="text" value="${escapeHtml(settings.platformName || 'AI Phishing Detection Platform')}"
+                class="w-full px-4 py-2.5 text-sm rounded-xl border border-soft bg-[var(--bg-subtle)] text-main" />
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-main mb-1.5">Medium Risk Threshold</label>
+                <input id="set-med" type="number" min="10" max="70" value="${settings.mediumRiskThreshold || 25}"
+                  class="w-full px-4 py-2.5 text-sm rounded-xl border border-soft bg-[var(--bg-subtle)] text-main" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-main mb-1.5">High Risk Threshold</label>
+                <input id="set-high" type="number" min="30" max="95" value="${settings.highRiskThreshold || 50}"
+                  class="w-full px-4 py-2.5 text-sm rounded-xl border border-soft bg-[var(--bg-subtle)] text-main" />
+              </div>
+            </div>
+            <button type="submit" class="btn-purple px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">Save Settings</button>
+          </form>
+        </div>
+      `;
+    }
+    async function saveSettings(e) {
+      e.preventDefault();
+      try {
+        await apiFetch('/admin/settings', {
+          method: 'PUT',
+          body: JSON.stringify({
+            platformName: document.getElementById('set-name').value.trim(),
+            mediumRiskThreshold: Number(document.getElementById('set-med').value),
+            highRiskThreshold: Number(document.getElementById('set-high').value)
+          })
+        });
+        showToast('Settings saved!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // ---------- SCAN DETAIL MODAL ----------
+    function openScanModalById(id) {
+      const s = lastScansCache.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('modal-type-badge').textContent = `${String(s.type || 'url').toUpperCase()} SCAN`;
+      document.getElementById('modal-target').textContent = s.full_content || s.target || s.content || '—';
+      const scoreEl = document.getElementById('modal-score');
+      scoreEl.textContent = `${s.risk_score ?? 0}/100`;
+      scoreEl.className = `text-xl font-extrabold ${riskScoreColor(s.risk_score)}`;
+      const pill = document.getElementById('modal-result-pill');
+      const l = String(s.risk_level || 'LOW').toUpperCase();
+      pill.textContent = l === 'HIGH' ? 'High Risk' : l === 'MEDIUM' ? 'Medium Risk' : 'Safe';
+      pill.className = `inline-block px-3 py-1 rounded-full text-xs font-bold ${l==='HIGH'?'pill-high':l==='MEDIUM'?'pill-medium':'pill-safe'}`;
+      document.getElementById('modal-status').textContent = s.status || '';
+      document.getElementById('modal-rec').textContent = s.recommendation || '';
+      const details = Array.isArray(s.details) ? s.details : [];
+      document.getElementById('modal-findings').innerHTML = details.length
+        ? details.map(d => `<li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#6d28d9] flex-shrink-0"></span><span>${escapeHtml(d)}</span></li>`).join('')
+        : '<li class="text-muted">No extra findings recorded.</li>';
+      document.getElementById('modal-date').textContent = `Scanned on ${formatDate(s.created_at)}`;
+      document.getElementById('scan-modal').classList.remove('hidden');
+    }
+    function closeScanModal() {
+      document.getElementById('scan-modal').classList.add('hidden');
+    }
+
+    // ---------- BOOTSTRAP ----------
+    async function init() {
+      const initialPath = window.location.pathname || '/';
+      if (authToken) {
+        try {
+          const me = await apiFetch('/auth/me');
+          currentUser = me;
+          localStorage.setItem('phishguard_user', JSON.stringify(me));
+        } catch {
+          clearSession();
+        }
+      } else {
+        clearSession();
+      }
+      navigate(initialPath, true);
+    }
+
+    init();
+  </script>
+</body>
+</html>

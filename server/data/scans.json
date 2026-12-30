@@ -1,0 +1,98 @@
+[
+  {
+    "id": "39d3ec86-7b8f-42db-a1cf-d40ac7799d4a",
+    "user_id": "a1ddaf6e-95f6-4aba-b4c8-81abcbe10826",
+    "type": "email",
+    "content": "https://mail.google.com/mail/u/0/#inbox/FMfcgzQjhdbvvkNxDnRZvhWwcGvpbmhV...",
+    "risk_score": 15,
+    "risk_level": "LOW",
+    "status": "Message Appears Safe",
+    "recommendation": "No obvious phishing indicators found.",
+    "details": "[\"Contains 1 embedded link(s)\"]",
+    "created_at": "2026-12-27T03:29:41.939Z"
+  },
+  {
+    "id": "93044cd4-5bcf-475c-8ca5-9cf1d23d9ae2",
+    "user_id": "a1ddaf6e-95f6-4aba-b4c8-81abcbe10826",
+    "type": "url",
+    "target": "https://silverskin.com/penetration-testing?utm_term=information%20security&utm_campaign=Security&utm_source=adwords&utm_medium=ppc&hsa_acc=4747264749&hsa_cam=22004868156&hsa_grp=172670062955&hsa_ad=724978022104&hsa_src=g&hsa_tgt=kwd-11385371&hsa_kw=information%20security&hsa_mt=p&hsa_net=adwords&hsa_ver=3&gad_source=1&gad_campaignid=22004868156&gbraid=0AAAAABp73mtqGYHgcALAEXLx9q_5CcnJi&gclid=Cj0KCQiA6L3ZBhD_ARIsAPN7R783sHVG1_KZdxuJZMdM-MbbPykJFmoKwpiHctqKFgFnvWW-YdpEx8MaAsyoEALw_wcB",
+    "risk_score": 0,
+    "risk_level": "LOW",
+    "status": "Safe Website",
+    "recommendation": "Website appears safe based on basic heuristics.",
+    "details": "[\"Secure HTTPS protocol detected\"]",
+    "created_at": "2026-12-27T03:29:00.386Z"
+  },
+  {
+    "id": "bed3f999-f79e-40c7-8637-99e81df2b4c4",
+    "user_id": "a1ddaf6e-95f6-4aba-b4c8-81abcbe10826",
+    "type": "url",
+    "target": "https://cert.pl/en/warning-list/",
+    "risk_score": 0,
+    "risk_level": "LOW",
+    "status": "Safe Website",
+    "recommendation": "Website appears safe based on basic heuristics.",
+    "details": "[\"Secure HTTPS protocol detected\"]",
+    "created_at": "2026-12-27T03:28:32.277Z"
+  },
+  {
+    "id": "32914f8e-085e-4674-ae1e-6f3376ec8f9e",
+    "user_id": "a1ddaf6e-95f6-4aba-b4c8-81abcbe10826",
+    "type": "url",
+    "target": "https://cert.pl/en/warning-list/",
+    "risk_score": 0,
+    "risk_level": "LOW",
+    "status": "Safe Website",
+    "recommendation": "Website appears safe based on basic heuristics.",
+    "details": "[\"Secure HTTPS protocol detected\"]",
+    "created_at": "2026-12-27T03:28:30.233Z"
+  },
+  {
+    "id": "6b0ac591-6b7d-4c6e-9706-a880d2a95377",
+    "user_id": "a1ddaf6e-95f6-4aba-b4c8-81abcbe10826",
+    "type": "url",
+    "target": "https://www.sclaria.com/dashboard",
+    "risk_score": 0,
+    "risk_level": "LOW",
+    "status": "Safe Website",
+    "recommendation": "Website appears safe based on basic heuristics.",
+    "details": "[\"Secure HTTPS protocol detected\"]",
+    "created_at": "2026-12-27T03:28:03.498Z"
+  },
+  {
+    "id": "0613673b-f625-4ca2-82f3-76c1d2990a63",
+    "user_id": "09453dbb-1b1f-4f0a-9a34-26c59ad7d000",
+    "type": "url",
+    "target": "http://secure-paypal-login-free.com",
+    "risk_score": 65,
+    "risk_level": "HIGH",
+    "status": "Suspicious Website",
+    "recommendation": "Avoid Visiting. Do not enter credentials.",
+    "details": "[\"Insecure HTTP protocol used (missing HTTPS)\",\"Suspicious keyword found in domain: \\\"login\\\"\",\"Suspicious keyword found in domain: \\\"free\\\"\"]",
+    "created_at": "2026-12-27T03:21:04.895Z"
+  },
+  {
+    "id": "6688f979-1411-4f4f-a59a-3b881b657816",
+    "user_id": "09453dbb-1b1f-4f0a-9a34-26c59ad7d000",
+    "type": "url",
+    "target": "https://chatgpt.com",
+    "risk_score": 0,
+    "risk_level": "LOW",
+    "status": "Safe Website",
+    "recommendation": "Website appears safe based on basic heuristics.",
+    "details": "[\"Secure HTTPS protocol detected\"]",
+    "created_at": "2026-12-27T03:20:41.763Z"
+  },
+  {
+    "id": "aefcfb26-a7fa-4456-840e-3ac77afbeb18",
+    "user_id": "09453dbb-1b1f-4f0a-9a34-26c59ad7d000",
+    "type": "url",
+    "target": "https://www.sclaria.com/dashboard",
+    "risk_score": 0,
+    "risk_level": "LOW",
+    "status": "Safe Website",
+    "recommendation": "Website appears safe based on basic heuristics.",
+    "details": "[\"Secure HTTPS protocol detected\"]",
+    "created_at": "2026-12-27T03:20:14.394Z"
+  }
+]
